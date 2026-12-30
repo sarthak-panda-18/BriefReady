@@ -10,6 +10,7 @@ import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import ReviewPage from './pages/ReviewPage.jsx';
+import FreelancerApp from './freelancer/FreelancerApp.jsx';
 
 function HomeRoute() {
   const { user, loading } = useAuth();
@@ -51,6 +52,7 @@ function AnimatedRoutes({ onReplayIntro }) {
             }
           />
           <Route path="/review" element={<ReviewPage />} />
+          <Route path="/freelancer/*" element={<FreelancerApp />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.div>

@@ -1,0 +1,334 @@
+import { useEffect, useMemo, useState } from 'react';
+import PageHeader from '../components/common/PageHeader.jsx';
+import ProfileHeader from '../components/profile/ProfileHeader.jsx';
+import ProfileCompletionCard from '../components/profile/ProfileCompletionCard.jsx';
+import PersonalInfoSection from '../components/profile/PersonalInfoSection.jsx';
+import ProfessionalDetailsSection from '../components/profile/ProfessionalDetailsSection.jsx';
+import SkillsSection from '../components/profile/SkillsSection.jsx';
+import InterestsSection from '../components/profile/InterestsSection.jsx';
+import PortfolioSection from '../components/profile/PortfolioSection.jsx';
+import AvailabilitySection from '../components/profile/AvailabilitySection.jsx';
+import ProfileToast from '../components/profile/ProfileToast.jsx';
+import ReviewSummaryCard from '../components/reviews/ReviewSummaryCard.jsx';
+import {
+  fetchFreelancerProfile,
+  createFreelancerProfile,
+  updateFreelancerProfile,
+  uploadProfileAvatar,
+} from '../services/profileService.js';
+import { fetchFreelancerRatingSummary } from '../services/reviewService.js';
+import {
+  createEmptyProfileForm,
+  profileToFormState,
+} from '../data/profileConstants.js';
+import { calculateProfileCompletion } from '../utils/profileCompletion.js';
+import { useFreelancerAuth } from '../context/FreelancerAuthContext.jsx';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_REGEX = /^https?:\/\/.+/i;
+
+function validateProfile(form) {
+  const errors = {};
+
+  if (!form.personalInfo.fullName.trim()) {
+    errors.fullName = 'Full name is required.';
+  }
+
+  if (!form.personalInfo.email.trim()) {
+    errors.email = 'Email address is required.';
+  } else if (!EMAIL_REGEX.test(form.personalInfo.email.trim())) {
+    errors.email = 'Please enter a valid email address.';
+  }
+
+  if (
+    form.personalInfo.profilePicture.trim() &&
+    !URL_REGEX.test(form.personalInfo.profilePicture.trim()) &&
+    !/^\/api\/freelancer\/profile\/avatar\/[\w.\-]+$/i.test(
+      form.personalInfo.profilePicture.trim()
+    )
+  ) {
+    errors.profilePicture = 'Enter a valid http(s) image URL or upload a photo.';
+  }
+
+  const years = Number(form.professionalDetails.yearsOfExperience);
+  if (Number.isNaN(years) || years < 0 || years > 60) {
+    errors.yearsOfExperience = 'Years of experience must be between 0 and 60.';
+  }
+
+  if (form.availability.hourlyRate !== '' && form.availability.hourlyRate !== null) {
+    const rate = Number(form.availability.hourlyRate);
+    if (Number.isNaN(rate) || rate < 0 || rate > 10000) {
+      errors.hourlyRate = 'Hourly rate must be between 0 and 10,000.';
+    }
+  }
+
+  return errors;
+}
+
+export default function Profile() {
+  const { getAccessToken } = useFreelancerAuth();
+
+  const [savedProfile, setSavedProfile] = useState(null);
+  const [formState, setFormState] = useState(createEmptyProfileForm());
+  const [isEditing, setIsEditing] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState(false);
+  const [errors, setErrors] = useState({});
+  const [toast, setToast] = useState(null);
+  const [mode, setMode] = useState('single-profile-dev');
+  const [ratingSummary, setRatingSummary] = useState(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const token = getAccessToken?.() || undefined;
+
+    setIsLoading(true);
+    Promise.all([
+      fetchFreelancerProfile({ token, signal: controller.signal }),
+      fetchFreelancerRatingSummary('current', { token, signal: controller.signal }),
+    ])
+      .then(([res, ratingRes]) => {
+        const fetched = res?.data?.profile || null;
+        setMode(res?.data?.mode || 'single-profile-dev');
+        setSavedProfile(fetched);
+        setFormState(profileToFormState(fetched));
+        setRatingSummary(ratingRes?.data || null);
+        // Automatically open edit mode when no profile exists yet so the user can create one
+        setIsEditing(!fetched);
+      })
+      .catch((err) => {
+        if (err.name !== 'AbortError') {
+          setToast({
+            type: 'error',
+            message: err.message || 'Failed to load profile from the server.',
+          });
+        }
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [getAccessToken]);
+
+  const liveCompletion = useMemo(
+    () => calculateProfileCompletion(isEditing ? formState : savedProfile || formState),
+    [isEditing, formState, savedProfile]
+  );
+
+  const handleSectionChange = (section, value) => {
+    setFormState((prev) => ({
+      ...prev,
+      [section]: value,
+    }));
+    if (Object.keys(errors).length > 0) {
+      setErrors({});
+    }
+  };
+
+  const handleEdit = () => {
+    setFormState(profileToFormState(savedProfile));
+    setErrors({});
+    setToast(null);
+    setIsEditing(true);
+  };
+
+  const handleCancel = () => {
+    setFormState(profileToFormState(savedProfile));
+    setErrors({});
+    setIsEditing(false);
+  };
+
+  const handleUploadAvatar = async (file) => {
+    setIsUploadingAvatar(true);
+    setToast(null);
+    try {
+      const token = getAccessToken?.() || undefined;
+      const res = await uploadProfileAvatar(file, { token });
+      const newUrl = res?.data?.profilePicture || '';
+      const updatedProfile = res?.data?.profile || null;
+      if (updatedProfile) {
+        setSavedProfile(updatedProfile);
+      }
+      setFormState((prev) => ({
+        ...prev,
+        personalInfo: {
+          ...prev.personalInfo,
+          profilePicture: newUrl,
+        },
+      }));
+      setToast({
+        type: 'success',
+        message: 'Profile photo uploaded and saved.',
+      });
+    } catch (err) {
+      setToast({
+        type: 'error',
+        message: err.message || 'Failed to upload profile photo.',
+      });
+    } finally {
+      setIsUploadingAvatar(false);
+    }
+  };
+
+  const handleSave = async () => {
+    const validationErrors = validateProfile(formState);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setToast({
+        type: 'error',
+        message: 'Please fix the highlighted validation errors before saving.',
+      });
+      return;
+    }
+
+    setIsSaving(true);
+    setToast(null);
+    setErrors({});
+
+    try {
+      const token = getAccessToken?.() || undefined;
+      const res = savedProfile
+        ? await updateFreelancerProfile(formState, { token })
+        : await createFreelancerProfile(formState, { token });
+
+      const persisted = res?.data?.profile || null;
+      setSavedProfile(persisted);
+      setFormState(profileToFormState(persisted));
+      setIsEditing(false);
+      setToast({
+        type: 'success',
+        message: savedProfile
+          ? 'Profile updated and saved to MongoDB.'
+          : 'Freelancer profile created and saved to MongoDB.',
+      });
+    } catch (err) {
+      setToast({
+        type: 'error',
+        message: err.message || 'Failed to save profile. Please try again.',
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  if (isLoading) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          title="My Profile"
+          description="Loading your freelancer profile from MongoDB..."
+        />
+        <div className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+        <div className="h-44 animate-pulse rounded-xl border border-slate-200 bg-white" />
+        <div className="h-64 animate-pulse rounded-xl border border-slate-200 bg-white" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="My Profile"
+        description="Manage your personal information, skills, portfolio, and availability."
+      />
+
+      <ProfileToast toast={toast} onDismiss={() => setToast(null)} />
+
+      <ProfileHeader
+        profile={formState}
+        hasSavedProfile={Boolean(savedProfile)}
+        isEditing={isEditing}
+        isSaving={isSaving}
+        isUploadingAvatar={isUploadingAvatar}
+        onUploadAvatar={handleUploadAvatar}
+        onEdit={handleEdit}
+        onCancel={handleCancel}
+        onSave={handleSave}
+      />
+
+      <div className="grid gap-6 lg:grid-cols-12">
+        {/* Left main column */}
+        <div className="space-y-6 lg:col-span-8">
+          <PersonalInfoSection
+            data={formState.personalInfo}
+            isEditing={isEditing}
+            isUploadingAvatar={isUploadingAvatar}
+            errors={errors}
+            onChange={handleSectionChange}
+            onUploadAvatar={handleUploadAvatar}
+          />
+
+          <ProfessionalDetailsSection
+            data={formState.professionalDetails}
+            isEditing={isEditing}
+            errors={errors}
+            onChange={handleSectionChange}
+          />
+
+          <SkillsSection
+            skills={formState.skills}
+            isEditing={isEditing}
+            onChange={handleSectionChange}
+          />
+
+          <InterestsSection
+            interests={formState.interests}
+            isEditing={isEditing}
+            onChange={handleSectionChange}
+          />
+
+          <PortfolioSection
+            portfolio={formState.portfolio}
+            isEditing={isEditing}
+            onChange={handleSectionChange}
+          />
+
+          <AvailabilitySection
+            data={formState.availability}
+            isEditing={isEditing}
+            errors={errors}
+            onChange={handleSectionChange}
+          />
+        </div>
+
+        {/* Right sticky column */}
+        <div className="space-y-6 lg:col-span-4">
+          <div className="space-y-6 lg:sticky lg:top-24">
+            <ProfileCompletionCard completion={liveCompletion} />
+            <ReviewSummaryCard summary={ratingSummary} />
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom action bar while editing */}
+      {isEditing && (
+        <div className="flex flex-col-reverse gap-2.5 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:flex-row sm:justify-end">
+          {savedProfile && (
+            <button
+              type="button"
+              onClick={handleCancel}
+              disabled={isSaving}
+              className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            >
+              Cancel
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={isSaving}
+            className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-medium text-white shadow-xs hover:bg-indigo-700 disabled:opacity-60"
+          >
+            {isSaving
+              ? 'Saving...'
+              : savedProfile
+                ? 'Save Changes'
+                : 'Create Profile'}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
