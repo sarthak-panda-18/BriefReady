@@ -1,5 +1,7 @@
-import { NavLink } from 'react-router-dom';
-import Icon from '../common/Icons.jsx';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import GlassSidebarMenu from '../../../components/ui/GlassSidebarMenu.jsx';
+import { useFreelancerAuth } from '../../context/FreelancerAuthContext.jsx';
 
 export const NAV_ITEMS = [
   { to: '/freelancer', label: 'Dashboard', icon: 'layoutDashboard', end: true },
@@ -12,83 +14,58 @@ export const NAV_ITEMS = [
   { to: '/freelancer/settings', label: 'Settings', icon: 'settings' },
 ];
 
-export default function Sidebar({ isOpen, onClose }) {
+export default function Sidebar({ desktopOpen = true, isOpen, onClose }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const { user } = useFreelancerAuth();
+  const [recentMessages, setRecentMessages] = useState([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/requests', { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : { requests: [] }))
+      .then((data) => {
+        if (cancelled) return;
+        const list = (data.requests || []).slice(0, 4).map((req) => ({
+          id: req.id,
+          name: req.client?.name || 'Client',
+          subtitle: req.title,
+          unread: (req.messages || []).length > 0 ? (req.messages || []).filter((m) => m.sender === 'client').length : 0,
+        }));
+        setRecentMessages(list);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [location.pathname]);
+
+  const activeNav = NAV_ITEMS.find((item) =>
+    item.end ? location.pathname === item.to : location.pathname.startsWith(item.to)
+  );
+
+  const mappedItems = NAV_ITEMS.map((item) => ({
+    key: item.to,
+    label: item.label,
+    icon: item.icon,
+    count: item.to === '/freelancer/client-requests' && recentMessages.length > 0 ? recentMessages.length : undefined,
+  }));
+
   return (
-    <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-slate-900/40 backdrop-blur-[1px] lg:hidden"
-          onClick={onClose}
-          aria-hidden="true"
-        />
-      )}
-
-      <aside
-        className={`group/sidebar fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-slate-200 bg-white transition-all duration-200 ease-in-out lg:sticky lg:top-0 lg:h-screen lg:w-20 lg:translate-x-0 lg:hover:w-64 lg:hover:shadow-lg ${
-          isOpen ? 'translate-x-0' : '-translate-x-full'
-        }`}
-      >
-        {/* Brand header */}
-        <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-4">
-          <div className="flex w-full items-center gap-2.5 overflow-hidden lg:justify-center lg:group-hover/sidebar:justify-start">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-sm font-bold text-white shadow-xs">
-              BR
-            </div>
-            <div className="min-w-0 leading-tight whitespace-nowrap lg:hidden lg:group-hover/sidebar:block">
-              <p className="text-sm font-semibold text-slate-900">BriefReady</p>
-              <p className="text-xs text-slate-500">Freelancer Hub</p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
-            aria-label="Close navigation menu"
-          >
-            <Icon name="x" className="h-5 w-5" />
-          </button>
-        </div>
-
-        {/* Navigation links */}
-        <nav
-          className="flex-1 space-y-1 overflow-x-hidden overflow-y-auto px-3 py-4"
-          aria-label="Freelancer navigation"
-        >
-          {NAV_ITEMS.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end={item.end}
-              onClick={onClose}
-              title={item.label}
-              className={({ isActive }) =>
-                `group/item flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors lg:justify-center lg:px-2 lg:group-hover/sidebar:justify-start lg:group-hover/sidebar:px-3 ${
-                  isActive
-                    ? 'bg-indigo-50 text-indigo-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <Icon
-                    name={item.icon}
-                    className={`h-[18px] w-[18px] shrink-0 transition-colors ${
-                      isActive
-                        ? 'text-indigo-600'
-                        : 'text-slate-400 group-hover/item:text-slate-700'
-                    }`}
-                  />
-                  <span className="truncate whitespace-nowrap lg:hidden lg:group-hover/sidebar:inline">
-                    {item.label}
-                  </span>
-                </>
-              )}
-            </NavLink>
-          ))}
-        </nav>
-      </aside>
-    </>
+    <GlassSidebarMenu
+      roleLabel="Freelancer Hub"
+      navItems={mappedItems}
+      activeKey={activeNav?.to || '/freelancer'}
+      onSelectItem={(item) => navigate(item.key)}
+      messages={recentMessages}
+      onOpenMessages={() => navigate('/freelancer/client-requests')}
+      onMessageClick={() => navigate('/freelancer/client-requests')}
+      user={user}
+      onProfileClick={() => navigate('/freelancer/profile')}
+      onBrandClick={() => navigate('/home')}
+      desktopOpen={desktopOpen}
+      mobileOpen={isOpen}
+      onMobileClose={onClose}
+    />
   );
 }

@@ -13,6 +13,7 @@ export default function MyProjects() {
   const navigate = useNavigate();
   const { getAccessToken } = useFreelancerAuth();
 
+  const [filter, setFilter] = useState('ALL');
   const [workspaces, setWorkspaces] = useState([]);
   const [readyAgreements, setReadyAgreements] = useState([]);
   const [hasProfile, setHasProfile] = useState(true);
@@ -67,7 +68,7 @@ export default function MyProjects() {
     <div className="space-y-6">
       <PageHeader
         title="My Projects"
-        description="Open any project to manage its overview, tasks, negotiations, deadlines, milestones, deliverables, and activity in one workspace."
+        description="Open a project to manage its tasks, AI assistant, negotiations, deliverables, and reviews."
         actions={
           <Link
             to="/freelancer/my-proposals"
@@ -123,6 +124,42 @@ export default function MyProjects() {
         </section>
       )}
 
+      {!isLoading && workspaces.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap gap-1.5">
+            {[
+              ['ALL', 'All', workspaces.length],
+              ['ACTIVE', 'Active', workspaces.filter((w) => w.status === 'ACTIVE').length],
+              ['COMPLETED', 'Completed', workspaces.filter((w) => w.status === 'COMPLETED').length],
+            ].map(([val, label, count]) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setFilter(val)}
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                  filter === val
+                    ? 'border-indigo-600 bg-indigo-600 text-white'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                }`}
+              >
+                {label}
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
+                    filter === val ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
+                  }`}
+                >
+                  {count}
+                </span>
+              </button>
+            ))}
+          </div>
+          <p className="text-xs text-slate-500">
+            {readyAgreements.length > 0 ? `${readyAgreements.length} ready to launch · ` : ''}
+            {workspaces.length} total workspace{workspaces.length === 1 ? '' : 's'}
+          </p>
+        </div>
+      )}
+
       {isLoading ? (
         <div className="grid gap-4 md:grid-cols-2">
           {[1, 2].map((n) => (
@@ -165,78 +202,66 @@ export default function MyProjects() {
       ) : (
         workspaces.length > 0 && (
           <div className="grid gap-4 md:grid-cols-2">
-            {workspaces.map((ws) => (
+            {workspaces
+              .filter((ws) => filter === 'ALL' || ws.status === filter)
+              .map((ws) => (
               <article
                 key={ws._id}
-                className="flex flex-col rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
+                className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition-all hover:border-slate-300 hover:shadow-sm"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <h3 className="truncate text-base font-semibold text-slate-900">
-                      {ws.projectId?.title || 'Project'}
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-500">
-                      Client:{' '}
-                      {ws.projectId?.clientInformation?.company ||
-                        ws.projectId?.clientInformation?.name ||
-                        '—'}
-                    </p>
-                  </div>
-                  <span className="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-medium text-indigo-700">
-                    {ws.status}
-                  </span>
-                </div>
-
-                {ws.projectId?.description && (
-                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                    {ws.projectId.description}
-                  </p>
-                )}
-
-                <div className="mt-4">
-                  <div className="mb-1 flex justify-between text-xs">
-                    <span className="text-slate-600">Overall Progress</span>
-                    <span className="font-semibold text-slate-900">
-                      {ws.progress?.percentage || 0}%
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <h3 className="truncate text-base font-semibold text-slate-900">
+                        {ws.projectId?.title || 'Project'}
+                      </h3>
+                      <p className="mt-0.5 truncate text-xs text-slate-500">
+                        {ws.projectId?.clientInformation?.company ||
+                          ws.projectId?.clientInformation?.name ||
+                          'Client'}
+                        {ws.projectId?.category ? ` · ${ws.projectId.category}` : ''}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700">
+                      {ws.status}
                     </span>
                   </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                    <div
-                      className="h-full rounded-full bg-indigo-600"
-                      style={{ width: `${ws.progress?.percentage || 0}%` }}
-                    />
-                  </div>
-                </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 text-xs sm:grid-cols-4">
-                  <div>
-                    <p className="text-slate-500">Budget</p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
-                      ${Number(ws.agreementId?.finalBudget || 0).toLocaleString()}
-                    </p>
+                  <div className="mt-4">
+                    <div className="mb-1.5 flex items-center justify-between text-xs">
+                      <span className="text-slate-500">
+                        {ws.progress?.completedTasks || 0}/{ws.progress?.totalTasks || 0} tasks
+                      </span>
+                      <span className="font-semibold text-indigo-600">
+                        {ws.progress?.percentage || 0}%
+                      </span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+                      <div
+                        className="h-full rounded-full bg-indigo-600 transition-all"
+                        style={{ width: `${ws.progress?.percentage || 0}%` }}
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-slate-500">Deadline</p>
-                    <p className="mt-0.5 font-semibold text-slate-900">
-                      {ws.deadline
-                        ? new Date(ws.deadline).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                          })
-                        : '—'}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500">Completed</p>
-                    <p className="mt-0.5 font-semibold text-emerald-700">
-                      {ws.progress?.completedTasks || 0}
-                    </p>
-                  </div>
-                  <div>
-                    <p className="text-slate-500">Pending</p>
-                    <p className="mt-0.5 font-semibold text-amber-700">
-                      {ws.progress?.pendingTasks || 0}
-                    </p>
+
+                  <div className="mt-4 flex items-center justify-between border-t border-slate-100 pt-3 text-xs">
+                    <div>
+                      <span className="text-slate-500">Budget: </span>
+                      <span className="font-semibold text-slate-900">
+                        ${Number(ws.agreementId?.finalBudget || 0).toLocaleString()}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="text-slate-500">Due: </span>
+                      <span className="font-semibold text-slate-900">
+                        {ws.deadline
+                          ? new Date(ws.deadline).toLocaleDateString('en-US', {
+                              month: 'short',
+                              day: 'numeric',
+                            })
+                          : '—'}
+                      </span>
+                    </div>
                   </div>
                 </div>
 

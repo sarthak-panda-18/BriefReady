@@ -1,0 +1,390 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Freelancer AI Assistant — BriefReady</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-brand': '#059669',
+        'emerald-bright': '#10B981',
+        'light-primary': '#006948',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00855D',
+        'light-on-primary-container': '#F5FFF7',
+        'light-secondary': '#3E6753',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C0EDD3',
+        'light-on-secondary-container': '#0C3726',
+        'light-tertiary': '#9B3E3B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD7',
+        'light-on-tertiary-container': '#410004',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#78350F',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8F9',
+        'light-on-background': '#1C1B1C',
+        'light-surface': '#FCF8F9',
+        'light-surface-dim': '#DCD9DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F4',
+        'light-surface-container': '#F0EDEE',
+        'light-surface-container-high': '#EBE7E8',
+        'light-surface-container-highest': '#E5E2E3',
+        'light-on-surface': '#1C1B1C',
+        'light-surface-variant': '#D8E6DC',
+        'light-on-surface-variant': '#3D4A42',
+        'light-outline': '#6D7A72',
+        'light-outline-variant': '#BCCAC0',
+        'light-inverse-surface': '#313031',
+        'light-inverse-on-surface': '#F3F0F1',
+        'light-inverse-primary': '#68DBA9',
+        'dark-primary': '#68DBA9',
+        'dark-on-primary': '#003825',
+        'dark-primary-container': '#25A475',
+        'dark-on-primary-container': '#002114',
+        'dark-secondary': '#A4D0B8',
+        'dark-on-secondary': '#0C3726',
+        'dark-secondary-container': '#28513E',
+        'dark-on-secondary-container': '#C0EDD3',
+        'dark-tertiary': '#FFB3AE',
+        'dark-on-tertiary': '#601214',
+        'dark-tertiary-container': '#7F2928',
+        'dark-on-tertiary-container': '#FFDAD7',
+        'dark-warning': '#FCD34D',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131314',
+        'dark-on-background': '#E5E2E3',
+        'dark-surface': '#131314',
+        'dark-surface-dim': '#0E0E0F',
+        'dark-surface-bright': '#3A393A',
+        'dark-surface-container-lowest': '#0E0E0F',
+        'dark-surface-container-low': '#1C1B1C',
+        'dark-surface-container': '#201F20',
+        'dark-surface-container-high': '#2A2A2B',
+        'dark-surface-container-highest': '#353436',
+        'dark-on-surface': '#E5E2E3',
+        'dark-surface-variant': '#3D4A42',
+        'dark-on-surface-variant': '#BCCAC0',
+        'dark-outline': '#87948B',
+        'dark-outline-variant': '#3D4A42',
+        'dark-inverse-surface': '#E5E2E3',
+        'dark-inverse-on-surface': '#313031',
+        'dark-inverse-primary': '#006C4A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section-sm': '32px',
+        'section-lg': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Unified Freelancer Hub Sidebar -->
+    <aside class="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest p-gutter-lg">
+      <div class="flex flex-col gap-gutter-xl">
+        <button type="button" class="flex items-center gap-gutter-sm text-left px-gutter-sm py-gutter-xs rounded hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-mono text-mono-sm font-semibold">BR</span>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-md text-light-on-surface dark:text-dark-on-surface">BriefReady<span class="text-light-primary dark:text-dark-primary">.</span></span>
+            <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Freelancer Hub</span>
+          </div>
+        </button>
+
+        <nav class="flex flex-col gap-gutter-xs" aria-label="Freelancer Hub">
+          <a href="#dashboard" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dashboard</span>
+            <span>Dashboard</span>
+          </a>
+          <a href="#discover" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">explore</span>
+            <span>Discover Projects</span>
+          </a>
+          <a href="#requests" class="flex items-center justify-between px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">inbox</span>
+              <span>Client Requests</span>
+            </span>
+            <span class="font-mono text-mono-sm px-gutter-xs rounded-full bg-light-surface-container-high dark:bg-dark-surface-container-high">2</span>
+          </a>
+          <a href="#my-projects" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">view_kanban</span>
+            <span>My Projects</span>
+          </a>
+          <a href="#ai-assistant" aria-current="page" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+            <span>AI Assistant</span>
+          </a>
+          <a href="#reviews" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">star</span>
+            <span>Reviews</span>
+          </a>
+          <a href="#profile" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">person</span>
+            <span>My Profile</span>
+          </a>
+          <a href="#settings" class="flex items-center gap-gutter-sm px-gutter-sm py-gutter-sm rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container font-label text-label-lg">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">settings</span>
+            <span>Settings</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-lg border-t border-light-outline-variant dark:border-dark-outline-variant flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-sm min-w-0">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">ML</span>
+          <div class="flex flex-col min-w-0">
+            <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">Maya Lin</span>
+            <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Web Development</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Log out" class="inline-flex items-center justify-center w-8 h-8 rounded text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <header class="sticky top-0 z-20 h-14 px-gutter-xl border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex items-center justify-between gap-gutter-md">
+        <nav aria-label="Breadcrumb" class="flex items-center gap-gutter-xs font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <span>BriefReady</span>
+          <span>/</span>
+          <span class="text-light-on-surface dark:text-dark-on-surface">AI Assistant</span>
+        </nav>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="hidden md:flex items-center gap-gutter-sm px-gutter-md h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[16px] text-light-on-surface-variant dark:text-dark-on-surface-variant" aria-hidden="true">search</span>
+            <input type="search" placeholder="Search tasks, briefs..." aria-label="Search workspace" class="bg-transparent border-0 p-0 text-body-sm text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant dark:placeholder:text-dark-on-surface-variant focus:ring-0 w-44">
+          </div>
+
+          <button type="button" aria-label="Notifications (3 unread)" class="relative inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">notifications</span>
+            <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" aria-hidden="true" class="absolute top-2 right-2 inline-block w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+          </button>
+
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- AI Assistant Content -->
+      <main class="flex-1 p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+
+        <!-- Groq Not Configured Fallback Banner -->
+        <div role="status" class="rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">info</span>
+            <span class="font-body text-body-md">Groq API (`openai/gpt-oss-120b`) is not configured in this environment — using deterministic scope &amp; effort heuristics.</span>
+          </div>
+          <span class="font-mono text-mono-sm">Fallback Mode Active</span>
+        </div>
+
+        <!-- Header & Context Selectors -->
+        <section class="flex flex-wrap items-end justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <h1 class="font-headline text-headline-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-lg">Multi-Tool AI Assistant</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Analyze briefs, estimate effort into Kanban tasks, draft proposals, and detect scope creep.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-gutter-sm">
+            <select aria-label="Select project" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md px-gutter-md py-gutter-sm">
+              <option>Project: Burger Haven Ordering Site</option>
+              <option>Project: FinPulse SaaS Onboarding</option>
+              <option>Project: EduSpark Checkout Portal</option>
+            </select>
+            <select aria-label="Select active workspace" class="rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md px-gutter-md py-gutter-sm">
+              <option>Workspace: Scope v2 (In Progress)</option>
+              <option>Workspace: Scope v1 (Archived)</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- 5 Horizontal AI Tool Tabs -->
+        <div role="tablist" aria-label="AI Assistant tools" class="flex items-center gap-gutter-lg border-b border-light-outline-variant dark:border-dark-outline-variant overflow-x-auto">
+          <button type="button" role="tab" id="ai-tab-chat" aria-selected="true" aria-controls="ai-panel-chat" class="ai-tab py-gutter-md border-b-2 border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary font-label text-label-lg whitespace-nowrap">AI Chat</button>
+          <button type="button" role="tab" id="ai-tab-brief" aria-selected="false" aria-controls="ai-panel-brief" class="ai-tab py-gutter-md border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Brief Analysis</button>
+          <button type="button" role="tab" id="ai-tab-effort" aria-selected="false" aria-controls="ai-panel-effort" class="ai-tab py-gutter-md border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Effort &amp; Tasks</button>
+          <button type="button" role="tab" id="ai-tab-proposal" aria-selected="false" aria-controls="ai-panel-proposal" class="ai-tab py-gutter-md border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Proposal Helper</button>
+          <button type="button" role="tab" id="ai-tab-risk" aria-selected="false" aria-controls="ai-panel-risk" class="ai-tab py-gutter-md border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap">Risk, Scope &amp; Report</button>
+        </div>
+
+        <!-- Panel 1: AI Chat -->
+        <section role="tabpanel" id="ai-panel-chat" aria-labelledby="ai-tab-chat" class="ai-panel rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-lg">
+          <div class="flex flex-wrap items-center gap-gutter-xs">
+            <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant mr-gutter-xs">Quick prompts:</span>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">Summarize unclear brief slots</button>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">Draft price adjustment justification</button>
+            <button type="button" class="px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant font-label text-label-sm hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container">Estimate remaining Kanban hours</button>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <div class="self-end max-w-2xl rounded-md bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container p-gutter-md font-body text-body-md">
+              Check Burger Haven Scope v2 for any missing assets or scope-creep risks before Milestone 2.
+            </div>
+            <div class="self-start max-w-2xl rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container p-gutter-md flex flex-col gap-gutter-sm">
+              <div class="flex items-center gap-gutter-xs font-mono text-mono-sm text-light-primary dark:text-dark-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">auto_awesome</span>
+                <span>BriefReady Assistant</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface dark:text-dark-on-surface">
+                Two items need attention in Scope v2: (1) High-res burger photography for the Menu Cart UI is marked Unclear in the Content slot; (2) The client&#39;s request for multi-location tax rules in yesterday&#39;s thread was not in Scope v1. Recommend logging a clarifying question or initiating a +$350 price request.
+              </p>
+            </div>
+          </div>
+
+          <form class="flex items-center gap-gutter-sm pt-gutter-md border-t border-light-outline-variant dark:border-dark-outline-variant">
+            <input type="text" placeholder="Ask about this project&#39;s brief, tasks, or scope risk..." aria-label="Message AI Assistant" class="flex-1 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container text-light-on-surface dark:text-dark-on-surface font-body text-body-md px-gutter-md py-gutter-sm">
+            <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="submit" class="inline-flex items-center gap-gutter-sm px-gutter-lg py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">send</span>
+              <span data-design-text-token="label-lg">Send</span>
+            </button>
+          </form>
+        </section>
+
+        <!-- Panel 2: Brief Analysis -->
+        <section role="tabpanel" id="ai-panel-brief" aria-labelledby="ai-tab-brief" hidden class="ai-panel rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg">9-Slot Brief Verification Audit</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">7 Confirmed · 1 Unclear (Content &amp; Assets) · 1 Missing (Other Details). PII redacted prior to analysis.</p>
+        </section>
+
+        <!-- Panel 3: Effort & Tasks -->
+        <section role="tabpanel" id="ai-panel-effort" aria-labelledby="ai-tab-effort" hidden class="ai-panel rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between">
+            <h2 class="font-title text-title-lg">Effort Breakdown (34 hrs total)</h2>
+            <button type="button" class="px-gutter-md py-gutter-sm rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md">Push Tasks to Kanban</button>
+          </div>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Suggested tasks: Menu Cart Drawer (6h), Stripe Checkout Hook (8h), Order Status Polling (5h).</p>
+        </section>
+
+        <!-- Panel 4: Proposal Helper -->
+        <section role="tabpanel" id="ai-panel-proposal" aria-labelledby="ai-tab-proposal" hidden class="ai-panel rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg">Proposal &amp; Pitch Generator</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Tailors your pitch to the client&#39;s verified slots and industry (Food &amp; Hospitality).</p>
+        </section>
+
+        <!-- Panel 5: Risk, Scope & Report -->
+        <section role="tabpanel" id="ai-panel-risk" aria-labelledby="ai-tab-risk" hidden class="ai-panel rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+          <h2 class="font-title text-title-lg">Scope-Creep &amp; Risk Detector</h2>
+          <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">Flags unbudgeted feature requests in client threads so you can request a Scope v3 or price adjustment.</p>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      toggle.addEventListener('click', function () {
+        const isDark = document.documentElement.classList.toggle('dark');
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      const tabs = document.querySelectorAll('.ai-tab');
+      const panels = document.querySelectorAll('.ai-panel');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          const targetId = tab.getAttribute('aria-controls');
+          tabs.forEach(function (t) {
+            t.setAttribute('aria-selected', 'false');
+            t.className = 'ai-tab py-gutter-md border-b-2 border-transparent text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-lg whitespace-nowrap';
+          });
+          tab.setAttribute('aria-selected', 'true');
+          tab.className = 'ai-tab py-gutter-md border-b-2 border-light-primary dark:border-dark-primary text-light-primary dark:text-dark-primary font-label text-label-lg whitespace-nowrap';
+          panels.forEach(function (p) {
+            if (p.id === targetId) p.removeAttribute('hidden');
+            else p.setAttribute('hidden', '');
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

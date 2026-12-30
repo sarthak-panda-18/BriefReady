@@ -2,9 +2,13 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
+import SkyThemeToggle from '../components/ui/SkyThemeToggle.jsx';
+import PasswordInput from '../components/ui/PasswordInput.jsx';
+import { useTheme } from '../hooks/useTheme.js';
 
 function RegisterPage() {
   const { user, loading, register } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [role, setRole] = useState('client');
@@ -43,7 +47,7 @@ function RegisterPage() {
     <div className="auth-split">
       <section className="auth-showcase" aria-hidden="true">
         <div className="showcase-top">
-          <BrandLogo variant="light" />
+          <BrandLogo variant="inline" />
         </div>
         <div className="showcase-body">
           <h2 className="display-headline">
@@ -79,13 +83,16 @@ function RegisterPage() {
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="auth-heading">
-              <h1>Create account</h1>
-              <p className="muted">
-                {role === 'freelancer'
-                  ? 'Discover structured briefs, send proposals, and manage projects.'
-                  : 'Start organizing your client requests in seconds.'}
-              </p>
+            <div className="auth-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+              <div>
+                <h1>Create account</h1>
+                <p className="muted">
+                  {role === 'freelancer'
+                    ? 'Discover structured briefs, send proposals, and manage projects.'
+                    : 'Start organizing your client requests in seconds.'}
+                </p>
+              </div>
+              <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
             </div>
 
             <div className="field">
@@ -144,19 +151,17 @@ function RegisterPage() {
               />
             </div>
 
-            <div className="field">
-              <label htmlFor="register-password">Password (min 8 characters)</label>
-              <input
-                id="register-password"
-                type="password"
-                autoComplete="new-password"
-                placeholder="At least 8 characters"
-                minLength={8}
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+            <PasswordInput
+              id="register-password"
+              label="New password"
+              autoComplete="new-password"
+              placeholder="Type a password"
+              minLength={8}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              showStrength={true}
+            />
 
             <button className="btn btn-primary btn-lg" type="submit" disabled={submitting}>
               {submitting

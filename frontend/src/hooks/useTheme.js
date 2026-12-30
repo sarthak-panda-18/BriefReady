@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react';
 export function useTheme() {
   const [theme, setTheme] = useState(() => {
     try {
-      return localStorage.getItem('br_theme') || 'dark';
+      return localStorage.getItem('br_theme') || 'light';
     } catch {
-      return 'dark';
+      return 'light';
     }
   });
 
@@ -32,31 +32,20 @@ export function useTheme() {
       setTheme(next);
     });
 
-    // Lunar eclipse sweep:
-    // - Going dark: moon shadow sweeps smoothly from top-right across the page.
-    // - Going light: dawn arc washes softly down from the top horizon.
-    const frames =
-      next === 'dark'
-        ? {
-            clipPath: [
-              'ellipse(22% 38% at 115% 18%)',
-              'ellipse(85% 95% at 75% 42%)',
-              'ellipse(175% 175% at 50% 50%)',
-            ],
-          }
-        : {
-            clipPath: [
-              'ellipse(135% 8% at 50% -6%)',
-              'ellipse(155% 85% at 50% 10%)',
-              'ellipse(175% 175% at 50% 35%)',
-            ],
-          };
+    // Smooth circular expansion from the top-left corner for both themes.
+    const frames = {
+      clipPath: [
+        'circle(0% at 0% 0%)',
+        'circle(75% at 0% 0%)',
+        'circle(155% at 0% 0%)',
+      ],
+    };
 
     transition.ready
       .then(() => {
         document.documentElement.animate(frames, {
-          duration: 1800,
-          easing: 'cubic-bezier(0.45, 0, 0.55, 1)',
+          duration: 1100,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
           pseudoElement: '::view-transition-new(root)',
         });
       })

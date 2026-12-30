@@ -25,18 +25,35 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
     const t1 = setTimeout(() => setPhase('meet'), 180);
     const t2 = setTimeout(() => setPhase('settle'), 1650);
     const t3 = setTimeout(() => setPhase('expanded'), 2700);
-    const t4 = setTimeout(() => {
+
+    let dismissed = false;
+    function dismiss() {
+      if (dismissed) return;
+      dismissed = true;
+      window.scrollTo({ top: 0 });
       if (onDone) onDone();
-    }, 6900);
+    }
 
     function handleKeyDown(e) {
-      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space') {
+      if (e.key === 'Enter' || e.key === ' ' || e.code === 'Space' || e.key === 'ArrowDown') {
         e.preventDefault();
-        if (onDone) onDone();
+        dismiss();
       }
     }
 
+    function handleWheel(e) {
+      if (Math.abs(e.deltaY) > 4 || Math.abs(e.deltaX) > 4) {
+        dismiss();
+      }
+    }
+
+    function handleTouchMove() {
+      dismiss();
+    }
+
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('wheel', handleWheel, { passive: true });
+    window.addEventListener('touchmove', handleTouchMove, { passive: true });
 
     return () => {
       document.documentElement.classList.remove('br-intro-active');
@@ -44,8 +61,9 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
-      clearTimeout(t4);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('wheel', handleWheel);
+      window.removeEventListener('touchmove', handleTouchMove);
     };
   }, [variant, onDone]);
 
@@ -64,6 +82,11 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
           filter: 'blur(8px)',
           transition: { duration: 0.7, ease: UNFOLD_EASE },
         }}
+        onClick={() => {
+          window.scrollTo({ top: 0 });
+          if (onDone) onDone();
+        }}
+        style={{ cursor: isExpanded ? 'pointer' : 'default' }}
         role="presentation"
       >
         <div className="br-intro-stage">

@@ -176,64 +176,76 @@ export default function AIAssistant() {
 
       <ProfileToast toast={toast} onDismiss={() => setToast(null)} />
 
-      {/* Context selectors */}
-      <section className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs sm:grid-cols-2">
-        <div>
-          <label htmlFor="aiProjectSelect" className="block text-xs font-medium text-slate-600">
-            Project (Brief Analysis & Proposal Helper)
-          </label>
-          <select
-            id="aiProjectSelect"
-            value={selectedProjectId}
-            onChange={(e) => setSelectedProjectId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800"
-          >
-            <option value="">None selected</option>
-            {projects.map((p) => (
-              <option key={p._id} value={p._id}>
-                {p.title}
-              </option>
-            ))}
-          </select>
-        </div>
+      {/* Refreshing 2-Column Studio Layout: Left context + mode rail, Right focused AI canvas */}
+      <div className="grid gap-5 lg:grid-cols-12">
+        <aside className="space-y-4 lg:col-span-3">
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              AI Modes
+            </p>
+            <div className="space-y-1">
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition-colors sm:text-sm ${
+                    activeTab === tab.id
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
 
-        <div>
-          <label htmlFor="aiWorkspaceSelect" className="block text-xs font-medium text-slate-600">
-            Active Workspace (Tasks, Risk, Scope & Report)
-          </label>
-          <select
-            id="aiWorkspaceSelect"
-            value={selectedWorkspaceId}
-            onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800"
-          >
-            <option value="">None selected</option>
-            {workspaces.map((ws) => (
-              <option key={ws._id} value={ws._id}>
-                {ws.projectId?.title || 'Workspace'}
-              </option>
-            ))}
-          </select>
-        </div>
-      </section>
+          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              Context
+            </p>
+            <div>
+              <label htmlFor="aiProjectSelect" className="block text-[11px] font-medium text-slate-600">
+                Project (Brief & Proposal)
+              </label>
+              <select
+                id="aiProjectSelect"
+                value={selectedProjectId}
+                onChange={(e) => setSelectedProjectId(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800"
+              >
+                <option value="">None selected</option>
+                {projects.map((p) => (
+                  <option key={p._id} value={p._id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-      {/* Tabs */}
-      <div className="flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xs">
-        {TABS.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => setActiveTab(tab.id)}
-            className={`whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm ${
-              activeTab === tab.id
-                ? 'bg-indigo-600 text-white'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
+            <div>
+              <label htmlFor="aiWorkspaceSelect" className="block text-[11px] font-medium text-slate-600">
+                Active Workspace
+              </label>
+              <select
+                id="aiWorkspaceSelect"
+                value={selectedWorkspaceId}
+                onChange={(e) => setSelectedWorkspaceId(e.target.value)}
+                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800"
+              >
+                <option value="">None selected</option>
+                {workspaces.map((ws) => (
+                  <option key={ws._id} value={ws._id}>
+                    {ws.projectId?.title || 'Workspace'}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </aside>
+
+        <div className="min-w-0 lg:col-span-9">
 
       {activeTab === 'chat' && (
         <AiChatTab
@@ -342,6 +354,8 @@ export default function AIAssistant() {
           }
         />
       )}
+        </div>
+      </div>
     </div>
   );
 }

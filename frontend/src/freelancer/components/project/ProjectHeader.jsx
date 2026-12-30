@@ -58,19 +58,32 @@ export default function ProjectHeader({ workspace, progress, deadlineInfo }) {
             </p>
           </div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-            <p className="text-slate-500">Progress</p>
+            <p className="text-slate-500">Task Progress</p>
             <p className="mt-0.5 font-semibold text-indigo-600">
               {progress?.percentage || 0}%
+              <span className="ml-1.5 text-[11px] font-normal text-slate-500">
+                ({progress?.completedTasks || 0}/{progress?.totalTasks || 0})
+              </span>
             </p>
           </div>
         </div>
       </div>
 
-      <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-        <div
-          className="h-full rounded-full bg-indigo-600 transition-all duration-300"
-          style={{ width: `${progress?.percentage || 0}%` }}
-        />
+      <div className="mt-4">
+        <div className="mb-1 flex items-center justify-between text-[11px] text-slate-500">
+          <span>
+            {progress?.totalTasks
+              ? `${progress.completedTasks} of ${progress.totalTasks} tasks completed`
+              : 'No tasks added yet'}
+          </span>
+          <span className="font-semibold text-indigo-600">{progress?.percentage || 0}% complete</span>
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+          <div
+            className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+            style={{ width: `${progress?.percentage || 0}%` }}
+          />
+        </div>
       </div>
     </section>
   );

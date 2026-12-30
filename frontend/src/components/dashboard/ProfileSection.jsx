@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { INDUSTRIES, POPULAR_LOCATIONS } from '../../constants/catalog.js';
 import { AnimatedSelect } from '../ui/AnimatedSelect.jsx';
+import MemberTicketCard from '../ui/MemberTicketCard.jsx';
+import ProfileStatsSidebar from '../ui/ProfileStatsSidebar.jsx';
 
-function ProfileSection({ user, onSaveProfile }) {
+function ProfileSection({ user, projects = [], onSaveProfile }) {
   const [name, setName] = useState(user?.name || '');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
   const [accountType, setAccountType] = useState(user?.accountType || 'individual');
@@ -79,16 +81,31 @@ function ProfileSection({ user, onSaveProfile }) {
     .slice(0, 2)
     .toUpperCase();
 
+  const completedCount = projects.filter((p) => p.status === 'completed').length;
+  const activeCount = projects.filter((p) => ['approved', 'negotiating', 'in_progress'].includes(p.status)).length;
+  const completionChecks = [
+    { label: 'Add full name', ok: Boolean(name.trim()) },
+    { label: 'Upload profile photo', ok: Boolean(avatarUrl) },
+    { label: 'Set location', ok: Boolean(location.trim()) },
+    { label: 'Write a short bio', ok: Boolean(bio.trim()) },
+    { label: 'Select specialty fields', ok: (user?.preferredFields || []).length > 0 },
+  ];
+  const completionPct = Math.round(
+    (completionChecks.filter((c) => c.ok).length / completionChecks.length) * 100
+  );
+  const missingItems = completionChecks.filter((c) => !c.ok).map((c) => c.label);
+
   return (
-    <section className="section-animate">
+    <section className="section-animate br-profile-shell">
       <div className="section-header">
         <div>
           <h2>Profile</h2>
-          <p className="muted">Avatar, account type, and industry.</p>
+          <p className="muted">Your customizable BriefReady pass, statistics, and account details.</p>
         </div>
       </div>
 
-      <form className="card profile-form" onSubmit={handleSubmit}>
+      <div className="br-client-profile-grid">
+        <form className="card profile-form br-client-profile-left" onSubmit={handleSubmit}>
         <div className="profile-avatar-row">
           {avatarUrl ? (
             <img className="profile-avatar-lg" src={avatarUrl} alt={name} />
@@ -232,7 +249,35 @@ function ProfileSection({ user, onSaveProfile }) {
             {saving ? 'Saving...' : 'Save profile'}
           </button>
         </div>
-      </form>
+        </form>
+
+        <aside className="br-client-profile-right">
+          <MemberTicketCard
+            role="client"
+            name={name || user?.name}
+            subtitle={accountType === 'company' && companyName ? `${companyName} · ${industry}` : industry}
+            location={location || user?.location || 'Remote'}
+            avatarUrl={avatarUrl}
+            projectsCount={projects.length}
+            completedCount={completedCount}
+            skills={user?.preferredFields || []}
+            strikes={user?.strikes || 0}
+            storageKey={`br_ticket_client_${user?.id || 'me'}`}
+          />
+          <ProfileStatsSidebar
+            role="client"
+            completionPercent={completionPct}
+            missingItems={missingItems}
+            strikes={user?.strikes || 0}
+            stats={[
+              { label: 'Total projects', value: projects.length },
+              { label: 'Active', value: activeCount },
+              { label: 'Completed', value: completedCount },
+              { label: 'Fields picked', value: (user?.preferredFields || []).length },
+            ]}
+          />
+        </aside>
+      </div>
     </section>
   );
 }

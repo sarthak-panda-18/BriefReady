@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -11,21 +11,10 @@ import OverviewSection from '../components/dashboard/OverviewSection.jsx';
 import ProfileSection from '../components/dashboard/ProfileSection.jsx';
 import CreateProjectSection from '../components/dashboard/CreateProjectSection.jsx';
 import WorkspaceSection from '../components/dashboard/WorkspaceSection.jsx';
-import BrandLogo from '../components/BrandLogo.jsx';
-import { SidebarSubmenu } from '../components/ui/SidebarSubmenu.jsx';
-import {
-  ActivityIcon,
-  FileTextIcon,
-  GridIcon,
-  LayersIcon,
-  LogOutIcon,
-  MoonIcon,
-  PanelLeftIcon,
-  PlusIcon,
-  ShieldIcon,
-  SunIcon,
-  UsersIcon,
-} from '../components/Icons.jsx';
+import SkyThemeToggle from '../components/ui/SkyThemeToggle.jsx';
+import GlassSidebarMenu from '../components/ui/GlassSidebarMenu.jsx';
+import Icon from '../freelancer/components/common/Icons.jsx';
+import '../freelancer/freelancer.css';
 import { useTheme } from '../hooks/useTheme.js';
 import { formatMoney } from '../constants/catalog.js';
 
@@ -65,8 +54,21 @@ function DashboardPage({ onReplayIntro }) {
     setSearchParams({ tab: nextTab });
   }
 
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [searchValue, setSearchValue] = useState('');
+  const profileMenuRef = useRef(null);
   const [selectedFields, setSelectedFields] = useState(user?.preferredFields || []);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
   const [savingFields, setSavingFields] = useState(false);
 
   const [fields, setFields] = useState([]);
@@ -415,264 +417,285 @@ function DashboardPage({ onReplayIntro }) {
     .slice(0, 2)
     .toUpperCase();
 
-  const sidebarSections = [
-    {
-      title: 'Workspace',
-      tone: 'var(--accent)',
-      items: [
-        { key: 'overview', label: 'Overview', icon: <GridIcon /> },
-        { key: 'projects', label: 'Projects', icon: <LayersIcon />, count: projects.length },
-        { key: 'create', label: 'New Project', icon: <PlusIcon /> },
-        { key: 'freelancers', label: 'Freelancers', icon: <UsersIcon />, count: freelancers.length },
-        { key: 'tracking', label: 'Tracking', icon: <ActivityIcon />, count: requests.length },
-      ],
-    },
-    {
-      title: 'Account & Safety',
-      tone: 'var(--ink)',
-      items: [
-        { key: 'fields', label: 'Fields', icon: <GridIcon />, count: selectedFields.length },
-        { key: 'profile', label: 'Profile', icon: <UsersIcon /> },
-        {
-          key: 'strikes',
-          label: 'Trust & Safety',
-          icon: <ShieldIcon />,
-          count: `${user?.strikes || 0}/3`,
-          warn: (user?.strikes || 0) > 0,
-        },
-        { key: 'review', label: 'Brief Review', icon: <FileTextIcon /> },
-      ],
-    },
+  const clientNavItems = [
+    { key: 'overview', label: 'Overview', icon: 'layoutDashboard' },
+    { key: 'projects', label: 'Projects', icon: 'briefcase', count: projects.length },
+    { key: 'create', label: 'New Project', icon: 'plus' },
+    { key: 'freelancers', label: 'Freelancers', icon: 'compass', count: freelancers.length },
+    { key: 'tracking', label: 'Tracking', icon: 'messageSquare', count: requests.length },
+    { key: 'review', label: 'Brief Review', icon: 'fileText' },
+    { key: 'strikes', label: 'Trust & Safety', icon: 'shieldCheck', count: `${user?.strikes || 0}/3`, warn: (user?.strikes || 0) > 0 },
+    { key: 'profile', label: 'My Profile', icon: 'user' },
   ];
 
-  return (
-    <div className={`workspace ${sidebarCollapsed ? 'is-collapsed' : ''}`}>
-      <motion.aside
-        className="sidebar"
-        animate={{ width: sidebarCollapsed ? 68 : 264 }}
-        transition={{ type: 'spring', stiffness: 320, damping: 32 }}
-        onMouseEnter={() => setSidebarCollapsed(false)}
-      >
-        <div className="sidebar-brand">
-          <button
-            type="button"
-            className="brand-btn"
-            onClick={() => onReplayIntro && onReplayIntro()}
-            title="Replay BR intro"
-          >
-            <BrandLogo variant="inline" collapsed={sidebarCollapsed} />
-          </button>
-        </div>
+  const recentMessages = requests.slice(0, 4).map((req) => ({
+    id: req.id,
+    name: req.freelancer?.name || 'Freelancer',
+    subtitle: req.title,
+    unread: (req.messages || []).filter((m) => m.sender === 'freelancer').length,
+  }));
 
-        {sidebarCollapsed ? (
-          <nav className="sidebar-nav" aria-label="Dashboard sections">
-            {sidebarSections.map((sec) => {
-              const isGroupActive = sec.items.some((i) => i.key === activeTab);
-              const firstKey = sec.items[0].key;
-              const SectionIcon = sec.title === 'Workspace' ? GridIcon : ShieldIcon;
-              return (
-                <button
-                  key={sec.title}
-                  type="button"
-                  className={`nav-item ${isGroupActive ? 'active' : ''}`}
-                  onClick={() => {
-                    setActiveTab(firstKey);
-                    setSidebarCollapsed(false);
+  return (
+    <div className="freelancer-scope min-h-screen bg-slate-50 text-slate-900 antialiased">
+      <div className="flex min-h-screen w-full overflow-x-clip bg-slate-50">
+        {/* Shared Floating Frosted-Glass Sidebar Menu */}
+        <GlassSidebarMenu
+          roleLabel="Client Portal"
+          navItems={clientNavItems}
+          activeKey={activeTab}
+          onSelectItem={(item) => setActiveTab(item.key)}
+          messages={recentMessages}
+          onOpenMessages={() => setActiveTab('tracking')}
+          onMessageClick={() => setActiveTab('tracking')}
+          user={user}
+          onProfileClick={() => setActiveTab('profile')}
+          onBrandClick={() => navigate('/home')}
+          desktopOpen
+          mobileOpen={mobileMenuOpen}
+          onMobileClose={() => setMobileMenuOpen(false)}
+        />
+
+        {/* Main area matching Freelancer Hub Topbar + Shell */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between gap-4 border-b border-slate-200 bg-white/95 px-4 backdrop-blur-xs sm:px-6">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(true)}
+                className="rounded-lg p-2 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+                aria-label="Open navigation menu"
+              >
+                <Icon name="menu" className="h-5 w-5" />
+              </button>
+
+              <div className="min-w-0">
+                <div className="hidden items-center gap-1.5 text-xs text-slate-500 sm:flex">
+                  <span>Client</span>
+                  <span>/</span>
+                  <span className="font-medium text-slate-700">{TAB_LABELS[activeTab]}</span>
+                </div>
+                <h1 className="truncate text-base font-semibold text-slate-900 sm:hidden">
+                  {TAB_LABELS[activeTab]}
+                </h1>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 sm:gap-3">
+              <div className="relative hidden md:block">
+                <Icon
+                  name="search"
+                  className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+                />
+                <input
+                  type="search"
+                  value={searchValue}
+                  onChange={(e) => setSearchValue(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && searchValue.trim()) {
+                      setFilters((prev) => ({ ...prev, q: searchValue.trim() }));
+                      setActiveTab('freelancers');
+                    }
                   }}
-                  title={sec.title}
+                  placeholder="Search freelancers, skills..."
+                  aria-label="Search freelancers and skills"
+                  className="w-56 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none lg:w-72"
+                />
+              </div>
+
+              <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
+
+              {/* Profile dropdown matching Freelancer Topbar */}
+              <div className="relative" ref={profileMenuRef}>
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((prev) => !prev)}
+                  className="flex items-center gap-2 rounded-lg p-1 pr-2 transition-colors hover:bg-slate-100"
+                  aria-expanded={profileMenuOpen}
+                  aria-label="Open profile menu"
                 >
-                  {isGroupActive && (
-                    <motion.span
-                      layoutId="collapsed-active-pill"
-                      className="nav-active-pill"
-                      transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                  {user?.avatarUrl ? (
+                    <img
+                      src={user.avatarUrl}
+                      alt={user.name}
+                      className="h-8 w-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+                      {initials}
+                    </div>
+                  )}
+                  <div className="hidden text-left sm:block">
+                    <p className="text-xs font-semibold leading-tight text-slate-900">
+                      {user?.name}
+                    </p>
+                    <p className="text-[11px] leading-tight text-slate-500">
+                      {user?.email}
+                    </p>
+                  </div>
+                  <Icon name="chevronDown" className="hidden h-4 w-4 text-slate-400 sm:block" />
+                </button>
+
+                {profileMenuOpen && (
+                  <div className="absolute right-0 mt-2 w-52 rounded-xl border border-slate-200 bg-white py-1.5 shadow-lg">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('profile');
+                        setProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      <Icon name="user" className="h-4 w-4 text-slate-400" />
+                      My Profile
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('projects');
+                        setProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      <Icon name="briefcase" className="h-4 w-4 text-slate-400" />
+                      Project Workspace
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setActiveTab('strikes');
+                        setProfileMenuOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
+                    >
+                      <Icon name="shieldCheck" className="h-4 w-4 text-slate-400" />
+                      Trust &amp; Safety
+                    </button>
+                    <div className="my-1 border-t border-slate-100" />
+                    <button
+                      type="button"
+                      disabled={loggingOut}
+                      onClick={() => {
+                        setProfileMenuOpen(false);
+                        handleLogout();
+                      }}
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 disabled:opacity-60"
+                    >
+                      <Icon name="logOut" className="h-4 w-4 text-rose-500" />
+                      {loggingOut ? 'Logging out...' : 'Log out'}
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1 p-4 sm:p-6 lg:p-8">
+            <div className="mx-auto w-full max-w-7xl">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeTab}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {activeTab === 'overview' && (
+                    <OverviewSection
+                      user={user}
+                      projects={projects}
+                      freelancers={freelancers}
+                      activity={activity}
+                      onNavigate={setActiveTab}
                     />
                   )}
-                  <span className="nav-label">
-                    <SectionIcon />
-                  </span>
-                </button>
-              );
-            })}
-          </nav>
-        ) : (
-          <div className="sidebar-submenu-wrap">
-            <SidebarSubmenu
-              sections={sidebarSections}
-              activeKey={activeTab}
-              onSelect={(item) => setActiveTab(item.key)}
-            />
-          </div>
-        )}
 
-        <div className="sidebar-footer">
-          <button
-            type="button"
-            className="user-chip user-chip-btn"
-            title="Open Profile"
-            onClick={() => setActiveTab('profile')}
-          >
-            {user?.avatarUrl ? (
-              <img className="avatar avatar-sm" src={user.avatarUrl} alt={user.name} style={{ objectFit: 'cover' }} />
-            ) : (
-              <span className="avatar avatar-sm">{initials}</span>
-            )}
-            {!sidebarCollapsed && (
-              <div className="user-meta">
-                <strong>{user?.name}</strong>
-                <small>{user?.email}</small>
-              </div>
-            )}
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm btn-block"
-            disabled={loggingOut}
-            onClick={handleLogout}
-            title="Log out"
-          >
-            <LogOutIcon />
-            {!sidebarCollapsed && (loggingOut ? 'Logging out...' : 'Log out')}
-          </button>
-        </div>
-      </motion.aside>
+                  {activeTab === 'create' && (
+                    <CreateProjectSection onCreateAndApprove={handleCreateAndApproveProject} />
+                  )}
 
-      <div
-        className="workspace-content"
-        onMouseEnter={() => setSidebarCollapsed(true)}
-      >
-        <header className="topbar">
-          <div className="topbar-left">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setSidebarCollapsed((v) => !v)}
-              aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-            >
-              <PanelLeftIcon />
-            </button>
-            <div className="breadcrumb">
-              <span className="muted">BriefReady</span>
-              <span className="sep">/</span>
-              <strong>{TAB_LABELS[activeTab]}</strong>
+                  {activeTab === 'projects' && (
+                    <WorkspaceSection
+                      projects={projects}
+                      loading={loadingProjects}
+                      onGoCreate={() => setActiveTab('create')}
+                      onRefreshProject={handleRefreshProject}
+                      showToast={showToast}
+                    />
+                  )}
+
+                  {activeTab === 'fields' && (
+                    <FieldsSection
+                      selectedFields={selectedFields}
+                      onToggleField={handleToggleField}
+                      onSaveFields={handleSaveFields}
+                      saving={savingFields}
+                      onExploreField={handleExploreField}
+                    />
+                  )}
+
+                  {activeTab === 'freelancers' && (
+                    <FreelancersSection
+                      freelancers={freelancers}
+                      fields={fields}
+                      loading={loadingFreelancers}
+                      filters={filters}
+                      projects={projects}
+                      onChangeFilter={(key, value) =>
+                        setFilters((prev) => ({ ...prev, [key]: value }))
+                      }
+                      onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+                      onAssignRequest={handleAssignRequest}
+                    />
+                  )}
+
+                  {activeTab === 'tracking' && (
+                    <TrackingSection
+                      requests={requests}
+                      loading={loadingRequests}
+                      onUpdateStatus={handleUpdateStatus}
+                      onSendMessage={handleSendMessage}
+                      onSimulatePriceRequest={handleSimulatePriceRequest}
+                      onRespondPriceRequest={handleRespondPriceRequest}
+                      onGoToFreelancers={() => setActiveTab('freelancers')}
+                    />
+                  )}
+
+                  {activeTab === 'profile' && (
+                    <ProfileSection user={user} projects={projects} onSaveProfile={handleSaveProfile} />
+                  )}
+
+                  {activeTab === 'strikes' && (
+                    <StrikesSection
+                      user={user}
+                      freelancers={freelancers}
+                      onSimulateStrike={handleSimulateStrike}
+                      showToast={showToast}
+                    />
+                  )}
+
+                  {activeTab === 'review' && <BriefReviewSection />}
+                </motion.div>
+              </AnimatePresence>
             </div>
-          </div>
-          <div className="topbar-right actions">
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'}
-            >
-              {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
-            </button>
-          </div>
-        </header>
+          </main>
+        </div>
 
-        <main className="workspace-main">
-          <AnimatePresence mode="wait">
+        <AnimatePresence>
+          {toast && (
             <motion.div
-              key={activeTab}
-              initial={{ opacity: 0, y: 14, scale: 0.99, filter: 'blur(4px)' }}
-              animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-              exit={{ opacity: 0, y: -10, scale: 0.99, filter: 'blur(4px)' }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              key={toast.message}
+              className={`toast toast-${toast.type}`}
+              role="status"
+              initial={{ opacity: 0, y: 16, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.96 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
             >
-              {activeTab === 'overview' && (
-                <OverviewSection
-                  user={user}
-                  projects={projects}
-                  freelancers={freelancers}
-                  activity={activity}
-                  onNavigate={setActiveTab}
-                />
-              )}
-
-              {activeTab === 'create' && (
-                <CreateProjectSection onCreateAndApprove={handleCreateAndApproveProject} />
-              )}
-
-              {activeTab === 'projects' && (
-                <WorkspaceSection
-                  projects={projects}
-                  loading={loadingProjects}
-                  onGoCreate={() => setActiveTab('create')}
-                  onRefreshProject={handleRefreshProject}
-                  showToast={showToast}
-                />
-              )}
-
-              {activeTab === 'fields' && (
-                <FieldsSection
-                  selectedFields={selectedFields}
-                  onToggleField={handleToggleField}
-                  onSaveFields={handleSaveFields}
-                  saving={savingFields}
-                  onExploreField={handleExploreField}
-                />
-              )}
-
-              {activeTab === 'freelancers' && (
-                <FreelancersSection
-                  freelancers={freelancers}
-                  fields={fields}
-                  loading={loadingFreelancers}
-                  filters={filters}
-                  projects={projects}
-                  onChangeFilter={(key, value) =>
-                    setFilters((prev) => ({ ...prev, [key]: value }))
-                  }
-                  onResetFilters={() => setFilters(DEFAULT_FILTERS)}
-                  onAssignRequest={handleAssignRequest}
-                />
-              )}
-
-              {activeTab === 'tracking' && (
-                <TrackingSection
-                  requests={requests}
-                  loading={loadingRequests}
-                  onUpdateStatus={handleUpdateStatus}
-                  onSendMessage={handleSendMessage}
-                  onSimulatePriceRequest={handleSimulatePriceRequest}
-                  onRespondPriceRequest={handleRespondPriceRequest}
-                  onGoToFreelancers={() => setActiveTab('freelancers')}
-                />
-              )}
-
-              {activeTab === 'profile' && (
-                <ProfileSection user={user} onSaveProfile={handleSaveProfile} />
-              )}
-
-              {activeTab === 'strikes' && (
-                <StrikesSection
-                  user={user}
-                  freelancers={freelancers}
-                  onSimulateStrike={handleSimulateStrike}
-                  showToast={showToast}
-                />
-              )}
-
-              {activeTab === 'review' && <BriefReviewSection />}
+              {toast.message}
             </motion.div>
-          </AnimatePresence>
-        </main>
+          )}
+        </AnimatePresence>
       </div>
-
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            key={toast.message}
-            className={`toast toast-${toast.type}`}
-            role="status"
-            initial={{ opacity: 0, y: 16, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 10, scale: 0.96 }}
-            transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-          >
-            {toast.message}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   );
 }

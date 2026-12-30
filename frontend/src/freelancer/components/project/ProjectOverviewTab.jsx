@@ -1,4 +1,3 @@
-import ProgressTracker from '../workspace/ProgressTracker.jsx';
 import DeadlineAlerts from '../deadlines/DeadlineAlerts.jsx';
 
 function fmt(date) {
@@ -27,7 +26,20 @@ export default function ProjectOverviewTab({
     <div className="space-y-6">
       <DeadlineAlerts alerts={alerts} />
 
-      <ProgressTracker progress={progress} milestoneStats={milestoneStats} />
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {[
+          ['Total Tasks', progress?.totalTasks || 0, 'text-slate-900'],
+          ['Completed', progress?.completedTasks || 0, 'text-emerald-700'],
+          ['In Progress', progress?.inProgressTasks || 0, 'text-indigo-700'],
+          ['In Review', progress?.inReviewTasks || 0, 'text-amber-700'],
+          ['Milestones', `${milestoneStats?.completed || 0}/${milestoneStats?.total || 0}`, 'text-slate-900'],
+        ].map(([label, value, tone]) => (
+          <div key={label} className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-center shadow-xs">
+            <p className="text-[11px] font-medium text-slate-500">{label}</p>
+            <p className={`mt-0.5 text-lg font-semibold ${tone}`}>{value}</p>
+          </div>
+        ))}
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
@@ -135,9 +147,11 @@ export default function ProjectOverviewTab({
           <section className="grid grid-cols-2 gap-2.5">
             {[
               ['tasks', 'Open Tasks'],
+              ['ai', 'AI Assistant'],
               ['negotiations', 'Negotiations'],
               ['deadlines', 'Deadlines'],
               ['deliverables', 'Deliverables'],
+              ['reviews', 'Reviews'],
             ].map(([tabId, label]) => (
               <button
                 key={tabId}

@@ -5,6 +5,8 @@ import ProjectHeader from '../components/project/ProjectHeader.jsx';
 import ProjectTabs, { WORKSPACE_TABS } from '../components/project/ProjectTabs.jsx';
 import ProjectOverviewTab from '../components/project/ProjectOverviewTab.jsx';
 import ProjectActivity from '../components/project/ProjectActivity.jsx';
+import ProjectWorkspaceAiTab from '../components/project/ProjectWorkspaceAiTab.jsx';
+import ProjectWorkspaceReviewsTab from '../components/project/ProjectWorkspaceReviewsTab.jsx';
 import KanbanBoard from '../components/workspace/KanbanBoard.jsx';
 import TaskForm from '../components/workspace/TaskForm.jsx';
 import TaskDetails from '../components/workspace/TaskDetails.jsx';
@@ -405,6 +407,7 @@ export default function ProjectWorkspacePage() {
     deadlines: data?.extensionRequests?.length || 0,
     milestones: data?.milestones?.length || 0,
     deliverables: data?.submissions?.length || 0,
+    reviews: data?.reviews?.length || 0,
     activity: data?.activity?.length || 0,
   };
 
@@ -452,6 +455,17 @@ export default function ProjectWorkspacePage() {
             setTaskFormOpen(true);
           }}
           onDeleteTask={handleDeleteTask}
+        />
+      )}
+
+      {activeTab === 'ai' && (
+        <ProjectWorkspaceAiTab
+          workspaceId={workspaceId}
+          projectId={String(workspace.projectId?._id || workspace.projectId || '')}
+          projectTitle={workspace.projectId?.title || 'Project'}
+          token={getAccessToken?.() || undefined}
+          onTasksAdded={loadWorkspace}
+          onNotify={setToast}
         />
       )}
 
@@ -562,6 +576,17 @@ export default function ProjectWorkspacePage() {
             />
           </div>
         </div>
+      )}
+
+      {activeTab === 'reviews' && (
+        <ProjectWorkspaceReviewsTab
+          workspace={workspace}
+          progress={data?.progress}
+          reviews={data?.reviews || []}
+          token={getAccessToken?.() || undefined}
+          onReviewSubmitted={loadWorkspace}
+          onNotify={setToast}
+        />
       )}
 
       {activeTab === 'activity' && (

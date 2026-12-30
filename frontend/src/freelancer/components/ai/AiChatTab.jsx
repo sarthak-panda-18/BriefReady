@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import AiPromptComposer from '../../../components/ui/AiPromptComposer.jsx';
+import GeneratingOrb from '../../../components/ui/GeneratingOrb.jsx';
 
 const SUGGESTED_PROMPTS = [
   'Summarize the project requirements and deliverables.',
@@ -190,30 +192,26 @@ export default function AiChatTab({
         )}
 
         {isLoading && (
-          <div className="flex items-center gap-2 text-xs text-slate-500">
-            <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
-            Generating response with Groq...
+          <div className="py-2">
+            <GeneratingOrb label="Generating" size={96} />
           </div>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="flex gap-2 border-t border-slate-200 p-3">
-        <input
-          type="text"
+      <div className="border-t border-slate-200 p-3">
+        <AiPromptComposer
           value={input}
-          disabled={disabled || isLoading}
-          onChange={(e) => setInput(e.target.value)}
+          onChange={setInput}
+          onSubmit={handleSubmit}
+          disabled={disabled}
+          isLoading={isLoading}
+          rows={2}
           placeholder="Ask about requirements, risks, next steps, or proposals..."
-          className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:opacity-60"
+          submitLabel="Send"
+          badgeLeft="Groq AI"
+          badgeRight={hasContext ? 'Context attached' : 'General'}
         />
-        <button
-          type="submit"
-          disabled={disabled || isLoading || !input.trim()}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-        >
-          Send
-        </button>
-      </form>
+      </div>
     </section>
   );
 }
