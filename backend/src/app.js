@@ -10,6 +10,7 @@ import requestsRouter from './routes/requests.js';
 import profileRouter from './routes/profile.js';
 import clientProjectsRouter from './routes/clientProjects.js';
 import trustRouter from './routes/trust.js';
+import freelancerModuleRouter from './freelancer/routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
@@ -53,6 +54,7 @@ app.use('/api/freelancers', freelancersRouter);
 app.use('/api/requests', requestsRouter);
 app.use('/api/client-projects', clientProjectsRouter);
 app.use('/api/trust', trustRouter);
+app.use('/api/freelancer', express.json({ limit: '1mb' }), freelancerModuleRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);
