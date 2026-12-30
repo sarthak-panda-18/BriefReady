@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 
-function ProtectedRoute({ children }) {
+function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
 
   if (loading) {
@@ -14,6 +14,11 @@ function ProtectedRoute({ children }) {
 
   if (!user) {
     return <Navigate to="/login" replace />;
+  }
+
+  const userRole = user.role || 'client';
+  if (allowedRoles && !allowedRoles.includes(userRole)) {
+    return <Navigate to={getHomePathForRole(userRole)} replace />;
   }
 
   return children;

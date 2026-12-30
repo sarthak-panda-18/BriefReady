@@ -7,6 +7,99 @@ const SUGGESTED_PROMPTS = [
   'Suggest a clear implementation approach.',
 ];
 
+function renderInline(text) {
+  const parts = String(text || '').split(/(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`)/g);
+  return parts.map((part, i) => {
+    if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+      return (
+        <strong key={i} className="font-semibold text-slate-900">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code key={i} className="rounded bg-slate-200/70 px-1 py-0.5 font-mono text-xs text-slate-800">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
+}
+
+function FormattedMessage({ content }) {
+  const lines = String(content || '').replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let listItems = [];
+  let listType = null;
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    if (listType === 'ol') {
+      blocks.push(
+        <ol key={`list-${blocks.length}`} className="ml-4 list-decimal space-y-1">
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInline(item)}</li>
+          ))}
+        </ol>
+      );
+    } else {
+      blocks.push(
+        <ul key={`list-${blocks.length}`} className="ml-4 list-disc space-y-1">
+          {listItems.map((item, idx) => (
+            <li key={idx}>{renderInline(item)}</li>
+          ))}
+        </ul>
+      );
+    }
+    listItems = [];
+    listType = null;
+  };
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const raw = lines[i].trim();
+    if (!raw) {
+      flushList();
+      continue;
+    }
+
+    const headingMatch = raw.match(/^#{1,6}\s+(.*)$/);
+    if (headingMatch) {
+      flushList();
+      blocks.push(
+        <p key={`h-${i}`} className="pt-1 font-semibold text-slate-900">
+          {renderInline(headingMatch[1].replace(/\*\*/g, ''))}
+        </p>
+      );
+      continue;
+    }
+
+    const bulletMatch = raw.match(/^[-*•]\s+(.*)$/);
+    if (bulletMatch) {
+      if (listType && listType !== 'ul') flushList();
+      listType = 'ul';
+      listItems.push(bulletMatch[1]);
+      continue;
+    }
+
+    const numMatch = raw.match(/^\d+[.)]\s+(.*)$/);
+    if (numMatch) {
+      if (listType && listType !== 'ol') flushList();
+      listType = 'ol';
+      listItems.push(numMatch[1]);
+      continue;
+    }
+
+    flushList();
+    blocks.push(<p key={`p-${i}`}>{renderInline(raw)}</p>);
+  }
+
+  flushList();
+
+  return <div className="space-y-2">{blocks}</div>;
+}
+
 export default function AiChatTab({
   messages,
   isLoading,
@@ -82,10 +175,14 @@ export default function AiChatTab({
                       : 'border border-slate-200 bg-slate-50 text-slate-800'
                   }`}
                 >
-                  <div className="whitespace-pre-line">{msg.content}</div>
+                  {isUser ? (
+                    <div className="whitespace-pre-line">{msg.content}</div>
+                  ) : (
+                    <FormattedMessage content={msg.content} />
+                  )}
                 </div>
                 <span className="mt-1 px-1 text-[11px] text-slate-400">
-                  {isUser ? 'You' : `Gemini${msg.model ? ` (${msg.model})` : ''}`}
+                  {isUser ? 'You' : `Groq${msg.model ? ` (${msg.model})` : ''}`}
                 </span>
               </div>
             );
@@ -95,7 +192,7 @@ export default function AiChatTab({
         {isLoading && (
           <div className="flex items-center gap-2 text-xs text-slate-500">
             <span className="h-2 w-2 animate-pulse rounded-full bg-indigo-500" />
-            Generating response with Gemini...
+            Generating response with Groq...
           </div>
         )}
       </div>

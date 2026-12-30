@@ -4,6 +4,7 @@ import Icon from '../common/Icons.jsx';
 export const NAV_ITEMS = [
   { to: '/freelancer', label: 'Dashboard', icon: 'layoutDashboard', end: true },
   { to: '/freelancer/discover', label: 'Discover Projects', icon: 'compass' },
+  { to: '/freelancer/client-requests', label: 'Client Requests', icon: 'messageSquare' },
   { to: '/freelancer/my-projects', label: 'My Projects', icon: 'briefcase' },
   { to: '/freelancer/ai-assistant', label: 'AI Assistant', icon: 'sparkles' },
   { to: '/freelancer/reviews', label: 'Reviews', icon: 'star' },

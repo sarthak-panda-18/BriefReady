@@ -1,7 +1,6 @@
 import { Router } from 'express';
 import { connectDB } from '../config/db.js';
 import { Freelancer } from '../models/Freelancer.js';
-import { seedFreelancersIfEmpty } from '../services/seedFreelancers.js';
 import { CLIENT_FIELDS } from '../constants/fields.js';
 
 const router = Router();
@@ -15,7 +14,6 @@ router.use(async (req, res, next) => {
         error: 'Database is not configured.',
       });
     }
-    await seedFreelancersIfEmpty();
     return next();
   } catch (err) {
     return next(err);
@@ -25,9 +23,11 @@ router.use(async (req, res, next) => {
 function formatFreelancer(doc) {
   return {
     id: String(doc._id),
+    userId: doc.userId ? String(doc.userId) : null,
     name: doc.name,
     headline: doc.headline,
     field: doc.field,
+    fields: doc.fields && doc.fields.length ? doc.fields : [doc.field],
     skills: doc.skills || [],
     rating: doc.rating,
     completedWorks: doc.completedWorks,
@@ -49,7 +49,11 @@ router.get('/', async (req, res, next) => {
     const filter = {};
 
     if (typeof field === 'string' && field.trim() && field !== 'all') {
-      filter.field = field.trim();
+      const targetField = field.trim();
+      filter.$and = filter.$and || [];
+      filter.$and.push({
+        $or: [{ field: targetField }, { fields: targetField }],
+      });
     }
 
     if (minRating !== undefined && minRating !== '') {
@@ -66,13 +70,17 @@ router.get('/', async (req, res, next) => {
     if (typeof q === 'string' && q.trim()) {
       const escaped = q.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       const regex = new RegExp(escaped, 'i');
-      filter.$or = [
-        { name: regex },
-        { headline: regex },
-        { field: regex },
-        { skills: regex },
-        { 'pastWork.title': regex },
-      ];
+      filter.$and = filter.$and || [];
+      filter.$and.push({
+        $or: [
+          { name: regex },
+          { headline: regex },
+          { field: regex },
+          { fields: regex },
+          { skills: regex },
+          { 'pastWork.title': regex },
+        ],
+      });
     }
 
     let sortQuery = { rating: -1, completedWorks: -1 };

@@ -1,7 +1,7 @@
 import { ALL_SLOTS, PRIORITIES } from '../constants/slots.js';
 import { aiReplyResponseSchema, aiResponseSchema } from '../validators/reviewSchema.js';
+import { callUniversalAI, stripJsonFences } from './aiClient.js';
 
-const DEFAULT_MODEL = 'gemini-3.5-flash-lite';
 const REQUEST_TIMEOUT_MS = 15000;
 
 const REVIEW_SYSTEM_INSTRUCTION = `You analyze a client's freelance project request and extract ONLY what the client explicitly stated.
@@ -86,60 +86,16 @@ const REPLY_RESPONSE_SCHEMA = {
 };
 
 async function callGemini({ systemInstruction, userText, responseSchema }) {
-  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is not configured.');
-  }
+  const { text } = await callUniversalAI({
+    systemInstruction,
+    userText,
+    temperature: 0,
+    jsonMode: true,
+    responseSchema,
+    timeoutMs: REQUEST_TIMEOUT_MS,
+  });
 
-  const model = (process.env.GEMINI_MODEL || DEFAULT_MODEL).trim();
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-    model
-  )}:generateContent`;
-
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
-
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: systemInstruction }],
-        },
-        contents: [
-          {
-            role: 'user',
-            parts: [{ text: userText }],
-          },
-        ],
-        generationConfig: {
-          temperature: 0,
-          responseMimeType: 'application/json',
-          responseSchema,
-        },
-      }),
-      signal: controller.signal,
-    });
-
-    if (!response.ok) {
-      throw new Error(`Gemini API returned HTTP ${response.status}.`);
-    }
-
-    const data = await response.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-
-    if (typeof rawText !== 'string' || !rawText.trim()) {
-      throw new Error('Gemini API returned an empty response.');
-    }
-
-    return JSON.parse(rawText);
-  } finally {
-    clearTimeout(timeoutId);
-  }
+  return JSON.parse(stripJsonFences(text));
 }
 
 /**

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { connectDB } from '../../config/db.js';
+import { requireAuth, requireRole } from '../../middleware/requireAuth.js';
 import healthRoutes from './healthRoutes.js';
 import profileRoutes from './profileRoutes.js';
 import settingsRoutes from './settingsRoutes.js';
@@ -40,6 +41,10 @@ router.use(async (_req, res, next) => {
  * so they never collide with BriefReady's existing client routes.
  */
 router.use('/health', healthRoutes);
+
+// All remaining Freelancer API routes require an authenticated freelancer session
+router.use(requireAuth, requireRole('freelancer'));
+
 router.use('/profile', profileRoutes);
 router.use('/settings', settingsRoutes);
 router.use('/projects', projectRoutes);

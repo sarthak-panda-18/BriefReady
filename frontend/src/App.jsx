@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Lenis from 'lenis';
-import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import { AuthProvider, getHomePathForRole, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import BrandLogo from './components/BrandLogo.jsx';
 import LandingPage from './pages/LandingPage.jsx';
@@ -23,7 +23,7 @@ function HomeRoute() {
     );
   }
 
-  return user ? <Navigate to="/dashboard" replace /> : <LandingPage />;
+  return user ? <Navigate to={getHomePathForRole(user.role)} replace /> : <LandingPage />;
 }
 
 function AnimatedRoutes({ onReplayIntro }) {
@@ -46,13 +46,20 @@ function AnimatedRoutes({ onReplayIntro }) {
           <Route
             path="/dashboard"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute allowedRoles={['client']}>
                 <DashboardPage onReplayIntro={onReplayIntro} />
               </ProtectedRoute>
             }
           />
           <Route path="/review" element={<ReviewPage />} />
-          <Route path="/freelancer/*" element={<FreelancerApp />} />
+          <Route
+            path="/freelancer/*"
+            element={
+              <ProtectedRoute allowedRoles={['freelancer']}>
+                <FreelancerApp />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.div>

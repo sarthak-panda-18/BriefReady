@@ -2,6 +2,10 @@ import { createContext, useContext, useEffect, useState } from 'react';
 
 const AuthContext = createContext(null);
 
+export function getHomePathForRole(role) {
+  return role === 'freelancer' ? '/freelancer' : '/dashboard';
+}
+
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -58,12 +62,12 @@ export function AuthProvider({ children }) {
     return data.user;
   }
 
-  async function register({ name, email, password }) {
+  async function register({ name, email, password, role = 'client' }) {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ name, email, password }),
+      body: JSON.stringify({ name, email, password, role }),
     });
 
     const data = await res.json().catch(() => ({}));

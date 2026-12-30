@@ -15,9 +15,17 @@ const pastWorkSchema = new mongoose.Schema(
 
 const freelancerSchema = new mongoose.Schema(
   {
+    userId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+      unique: true,
+      sparse: true,
+    },
     name: { type: String, required: true, trim: true },
     headline: { type: String, required: true, trim: true },
     field: { type: String, required: true, trim: true, index: true },
+    fields: { type: [String], default: [], index: true },
     skills: { type: [String], default: [] },
     rating: { type: Number, default: 0, min: 0, max: 5 },
     completedWorks: { type: Number, default: 0, min: 0 },

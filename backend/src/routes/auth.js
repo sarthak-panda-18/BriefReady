@@ -44,6 +44,7 @@ function formatUser(user) {
     id: String(user._id),
     name: user.name,
     email: user.email,
+    role: user.role || 'client',
     avatarUrl: user.avatarUrl || '',
     accountType: user.accountType || 'individual',
     companyName: user.companyName || '',
@@ -89,7 +90,7 @@ router.post('/register', checkOrigin, authRateLimit, async (req, res, next) => {
       });
     }
 
-    const { name, email, password } = parsed.data;
+    const { name, email, password, role } = parsed.data;
 
     const existing = await User.findOne({ email }).lean();
     if (existing) {
@@ -100,7 +101,7 @@ router.post('/register', checkOrigin, authRateLimit, async (req, res, next) => {
     }
 
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
-    const user = await User.create({ name, email, passwordHash });
+    const user = await User.create({ name, email, passwordHash, role });
 
     const token = signAuthToken(user);
     res.cookie(AUTH_COOKIE_NAME, token, getAuthCookieOptions());

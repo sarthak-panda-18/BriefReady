@@ -686,9 +686,9 @@ label {
   color: var(--text-secondary);
 }
 
-input,
-textarea,
-select {
+input:not(.freelancer-scope *),
+textarea:not(.freelancer-scope *),
+select:not(.freelancer-scope *) {
   width: 100%;
   padding: 0.62rem 0.78rem;
   font: inherit;
@@ -700,16 +700,16 @@ select {
   transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
-input:focus,
-textarea:focus,
-select:focus {
+input:not(.freelancer-scope *):focus,
+textarea:not(.freelancer-scope *):focus,
+select:not(.freelancer-scope *):focus {
   outline: none;
   border-color: var(--ink);
   box-shadow: 0 0 0 3px rgba(10, 10, 10, 0.06);
 }
 
-input::placeholder,
-textarea::placeholder {
+input:not(.freelancer-scope *)::placeholder,
+textarea:not(.freelancer-scope *)::placeholder {
   color: #a1a1aa;
 }
 
@@ -2502,9 +2502,9 @@ body,
 .request-item,
 .request-detail,
 .xev-submenu,
-input,
-textarea,
-select {
+input:not(.freelancer-scope *),
+textarea:not(.freelancer-scope *),
+select:not(.freelancer-scope *) {
   transition: background-color 0.7s cubic-bezier(0.22, 1, 0.36, 1),
     color 0.55s ease,
     border-color 0.65s ease;
@@ -2944,6 +2944,23 @@ input:-webkit-autofill:focus {
 .seg-btn.active {
   background: var(--ink);
   color: var(--ink-contrast);
+}
+
+.segmented-toggle.role-toggle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 100%;
+}
+
+.segmented-toggle.role-toggle .seg-btn {
+  padding: 0.55rem 0.9rem;
+  font-size: 0.88rem;
+}
+
+.field-label-text {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
 }
 
 /* Create Project Wizard */

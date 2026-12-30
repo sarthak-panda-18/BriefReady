@@ -13,7 +13,24 @@ import { useFreelancerAuth } from '../../context/FreelancerAuthContext.jsx';
 export default function Topbar({ onMenuClick }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { getAccessToken } = useFreelancerAuth();
+  const { user, getAccessToken, logout } = useFreelancerAuth();
+
+  const displayName = user?.name || FREELANCER_PROFILE_PREVIEW.name;
+  const displayRole = user?.email || FREELANCER_PROFILE_PREVIEW.role;
+  const displayInitials = displayName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('') || FREELANCER_PROFILE_PREVIEW.initials;
+
+  const handleLogout = async () => {
+    setProfileOpen(false);
+    if (logout) {
+      await logout();
+    }
+    navigate('/login', { replace: true });
+  };
 
   const [searchValue, setSearchValue] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
@@ -230,14 +247,14 @@ export default function Topbar({ onMenuClick }) {
             aria-label="Open profile menu"
           >
             <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
-              {FREELANCER_PROFILE_PREVIEW.initials}
+              {displayInitials}
             </div>
             <div className="hidden text-left sm:block">
               <p className="text-xs font-semibold leading-tight text-slate-900">
-                {FREELANCER_PROFILE_PREVIEW.name}
+                {displayName}
               </p>
               <p className="text-[11px] leading-tight text-slate-500">
-                {FREELANCER_PROFILE_PREVIEW.role}
+                {displayRole}
               </p>
             </div>
             <Icon name="chevronDown" className="hidden h-4 w-4 text-slate-400 sm:block" />
@@ -278,6 +295,15 @@ export default function Topbar({ onMenuClick }) {
                 <Icon name="layoutDashboard" className="h-4 w-4 text-slate-400" />
                 Dashboard Overview
               </Link>
+              <div className="my-1 border-t border-slate-100" />
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50"
+              >
+                <Icon name="logOut" className="h-4 w-4 text-rose-500" />
+                Log out
+              </button>
             </div>
           )}
         </div>

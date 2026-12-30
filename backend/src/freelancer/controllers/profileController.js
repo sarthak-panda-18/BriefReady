@@ -4,6 +4,10 @@ import Freelancer from '../models/Freelancer.js';
 import { calculateProfileCompletion } from '../utils/profileCompletion.js';
 import { resolveSafeFilePath } from '../services/storageService.js';
 import { sendError, sendSuccess } from '../utils/apiResponse.js';
+import {
+  removeFreelancerFromDirectory,
+  syncFreelancerDirectory,
+} from '../../services/syncFreelancerDirectory.js';
 
 /**
  * Single-profile development mode key.
@@ -183,6 +187,8 @@ export async function createProfile(req, res) {
       ...(req.user?.id ? { userId: req.user.id } : { devProfileKey: DEV_PROFILE_KEY }),
     });
 
+    await syncFreelancerDirectory(doc);
+
     return sendSuccess(
       res,
       {
@@ -224,6 +230,8 @@ export async function updateProfile(req, res) {
     existing.set(payload);
     await existing.save();
 
+    await syncFreelancerDirectory(existing);
+
     return sendSuccess(
       res,
       {
@@ -250,6 +258,8 @@ export async function deleteProfile(req, res) {
     if (!deleted) {
       return sendError(res, 'Freelancer profile not found', 404);
     }
+
+    await removeFreelancerFromDirectory(deleted.userId);
 
     return sendSuccess(
       res,

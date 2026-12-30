@@ -35,7 +35,7 @@ export default function AIAssistant() {
   const { getAccessToken } = useFreelancerAuth();
 
   const [activeTab, setActiveTab] = useState('chat');
-  const [aiStatus, setAiStatus] = useState({ configured: true, model: 'gemini-2.5-flash' });
+  const [aiStatus, setAiStatus] = useState({ configured: true, model: 'openai/gpt-oss-120b' });
   const [projects, setProjects] = useState([]);
   const [workspaces, setWorkspaces] = useState([]);
   const [selectedProjectId, setSelectedProjectId] = useState('');
@@ -65,7 +65,7 @@ export default function AIAssistant() {
       fetchFreelancerWorkspaces('current', { token, signal: controller.signal }),
     ])
       .then(([statusRes, projRes, wsRes]) => {
-        setAiStatus(statusRes?.data || { configured: false, model: 'gemini-2.5-flash' });
+        setAiStatus(statusRes?.data || { configured: false, model: 'openai/gpt-oss-120b' });
         const projList = projRes?.data?.projects || [];
         const wsList = wsRes?.data?.workspaces || [];
         setProjects(projList);
@@ -158,7 +158,7 @@ export default function AIAssistant() {
     <div className="space-y-6">
       <PageHeader
         title="AI Assistant"
-        description="Google Gemini-powered assistant for brief analysis, planning, proposals, and risk monitoring."
+        description="Groq-powered AI assistant for brief analysis, planning, proposals, and risk monitoring."
       />
 
       {notConfigured && (
@@ -166,10 +166,10 @@ export default function AIAssistant() {
           role="alert"
           className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
         >
-          <p className="font-semibold">Google Gemini API is not configured yet</p>
+          <p className="font-semibold">Groq API is not configured yet</p>
           <p className="mt-1 text-xs leading-relaxed text-amber-800">
-            Add <code>GEMINI_API_KEY</code> and <code>GEMINI_MODEL=gemini-2.5-flash</code> to{' '}
-            <code>server/.env</code> and restart the backend server to enable live AI responses. No fake AI responses are returned.
+            Add <code>GROQ_API_KEY</code> and <code>GROQ_MODEL=openai/gpt-oss-120b</code> to{' '}
+            <code>backend/.env</code> and restart the backend server to enable live AI responses. No fake AI responses are returned.
           </p>
         </div>
       )}

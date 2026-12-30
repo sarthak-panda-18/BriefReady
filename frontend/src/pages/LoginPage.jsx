@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { AnimatedText } from '../components/ui/AnimatedText.jsx';
 import { ShieldIcon } from '../components/Icons.jsx';
 
 function LoginPage() {
-  const { login } = useAuth();
+  const { user, loading, login } = useAuth();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -14,14 +14,18 @@ function LoginPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
+  if (!loading && user) {
+    return <Navigate to={getHomePathForRole(user.role)} replace />;
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
     setSubmitting(true);
 
     try {
-      await login({ email, password });
-      navigate('/dashboard', { replace: true });
+      const loggedInUser = await login({ email, password });
+      navigate(getHomePathForRole(loggedInUser?.role), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Login failed.');
     } finally {
@@ -88,7 +92,7 @@ function LoginPage() {
                   delayMultiplier={0.1}
                 />
               </h1>
-              <p className="muted">Log in to your client workspace.</p>
+              <p className="muted">Log in to your client or freelancer workspace.</p>
             </div>
 
             {error && (

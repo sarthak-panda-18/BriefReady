@@ -23,6 +23,7 @@ export function signAuthToken(user) {
       sub: String(user._id),
       email: user.email,
       name: user.name,
+      role: user.role || 'client',
     },
     secret,
     { expiresIn: '1d' }
@@ -56,6 +57,7 @@ export function requireAuth(req, res, next) {
       id: payload.sub,
       email: payload.email,
       name: payload.name,
+      role: payload.role || 'client',
     };
     return next();
   } catch {
@@ -64,4 +66,28 @@ export function requireAuth(req, res, next) {
       error: 'Invalid or expired session.',
     });
   }
+}
+
+/**
+ * Restricts a route to users with one of the specified roles.
+ * Must be placed after requireAuth.
+ */
+export function requireRole(...allowedRoles) {
+  return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        ok: false,
+        error: 'Authentication required.',
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        ok: false,
+        error: 'You do not have permission to access this resource.',
+      });
+    }
+
+    return next();
+  };
 }

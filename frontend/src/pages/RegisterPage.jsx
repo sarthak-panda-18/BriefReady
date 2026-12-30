@@ -1,17 +1,22 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 
 function RegisterPage() {
-  const { register } = useAuth();
+  const { user, loading, register } = useAuth();
   const navigate = useNavigate();
 
+  const [role, setRole] = useState('client');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  if (!loading && user) {
+    return <Navigate to={getHomePathForRole(user.role)} replace />;
+  }
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -25,8 +30,8 @@ function RegisterPage() {
     setSubmitting(true);
 
     try {
-      await register({ name, email, password });
-      navigate('/dashboard', { replace: true });
+      const createdUser = await register({ name, email, password, role });
+      navigate(getHomePathForRole(createdUser?.role), { replace: true });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Registration failed.');
     } finally {
@@ -76,7 +81,35 @@ function RegisterPage() {
           <form className="auth-form" onSubmit={handleSubmit}>
             <div className="auth-heading">
               <h1>Create account</h1>
-              <p className="muted">Start organizing your client requests in seconds.</p>
+              <p className="muted">
+                {role === 'freelancer'
+                  ? 'Discover structured briefs, send proposals, and manage projects.'
+                  : 'Start organizing your client requests in seconds.'}
+              </p>
+            </div>
+
+            <div className="field">
+              <span className="field-label-text">Account type</span>
+              <div className="segmented-toggle role-toggle" role="radiogroup" aria-label="Account type">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={role === 'client'}
+                  className={`seg-btn ${role === 'client' ? 'active' : ''}`}
+                  onClick={() => setRole('client')}
+                >
+                  Client
+                </button>
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={role === 'freelancer'}
+                  className={`seg-btn ${role === 'freelancer' ? 'active' : ''}`}
+                  onClick={() => setRole('freelancer')}
+                >
+                  Freelancer
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -126,7 +159,9 @@ function RegisterPage() {
             </div>
 
             <button className="btn btn-primary btn-lg" type="submit" disabled={submitting}>
-              {submitting ? 'Creating account...' : 'Create account'}
+              {submitting
+                ? 'Creating account...'
+                : `Create ${role === 'freelancer' ? 'freelancer' : 'client'} account`}
             </button>
 
             <p className="form-footer">

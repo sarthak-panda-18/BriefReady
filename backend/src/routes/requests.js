@@ -95,6 +95,16 @@ function formatRequest(doc) {
         }
       : null;
 
+  const owner = doc.ownerId;
+  const client =
+    owner && typeof owner === 'object' && owner._id
+      ? {
+          id: String(owner._id),
+          name: owner.name || 'Client',
+          email: owner.email || '',
+        }
+      : null;
+
   return {
     id: String(doc._id),
     title: doc.title,
@@ -103,6 +113,7 @@ function formatRequest(doc) {
     budget: doc.budget,
     currency: doc.currency || 'USD',
     status: doc.status,
+    client,
     priceChangeRequest: doc.priceChangeRequest?.status && doc.priceChangeRequest.status !== 'none'
       ? {
           requestedBudget: doc.priceChangeRequest.requestedBudget,
@@ -129,11 +140,26 @@ function formatRequest(doc) {
   };
 }
 
+async function getRequestAccessFilter(req, id) {
+  if (req.user.role === 'freelancer') {
+    const dirProfile = await Freelancer.findOne({ userId: req.user.id }).select('_id').lean();
+    if (!dirProfile) return null;
+    return id ? { _id: id, freelancerId: dirProfile._id } : { freelancerId: dirProfile._id };
+  }
+  return id ? { _id: id, ownerId: req.user.id } : { ownerId: req.user.id };
+}
+
 // GET /api/requests
 router.get('/', async (req, res, next) => {
   try {
-    const docs = await WorkRequest.find({ ownerId: req.user.id })
+    const filter = await getRequestAccessFilter(req);
+    if (!filter) {
+      return res.status(200).json({ requests: [] });
+    }
+
+    const docs = await WorkRequest.find(filter)
       .populate('freelancerId')
+      .populate('ownerId', 'name email')
       .sort({ updatedAt: -1 })
       .lean();
 
@@ -212,15 +238,21 @@ router.patch('/:id/status', async (req, res, next) => {
       });
     }
 
-    if (parsed.data.status !== 'cancelled') {
+    const isFreelancer = req.user.role === 'freelancer';
+    if (!isFreelancer && parsed.data.status !== 'cancelled') {
       return res.status(403).json({
         ok: false,
         error: 'Progress stages are updated by the assigned freelancer.',
       });
     }
 
+    const accessFilter = await getRequestAccessFilter(req, id);
+    if (!accessFilter) {
+      return res.status(404).json({ ok: false, error: 'Request not found.' });
+    }
+
     const updated = await WorkRequest.findOneAndUpdate(
-      { _id: id, ownerId: req.user.id },
+      accessFilter,
       {
         $set: { status: parsed.data.status },
         $push: {
@@ -234,6 +266,7 @@ router.patch('/:id/status', async (req, res, next) => {
       { returnDocument: 'after', runValidators: true }
     )
       .populate('freelancerId')
+      .populate('ownerId', 'name email')
       .lean();
 
     if (!updated) {
@@ -264,13 +297,19 @@ router.post('/:id/messages', async (req, res, next) => {
       });
     }
 
-    const existing = await WorkRequest.findOne({ _id: id, ownerId: req.user.id }).lean();
+    const isFreelancer = req.user.role === 'freelancer';
+    const accessFilter = await getRequestAccessFilter(req, id);
+    if (!accessFilter) {
+      return res.status(404).json({ ok: false, error: 'Request not found.' });
+    }
+
+    const existing = await WorkRequest.findOne(accessFilter).lean();
     if (!existing) {
       return res.status(404).json({ ok: false, error: 'Request not found.' });
     }
 
     const hasOffer = typeof parsed.data.offerAmount === 'number';
-    if (hasOffer && existing.priceChangeRequest?.status !== 'pending') {
+    if (!isFreelancer && hasOffer && existing.priceChangeRequest?.status !== 'pending') {
       return res.status(403).json({
         ok: false,
         error:
@@ -278,17 +317,28 @@ router.post('/:id/messages', async (req, res, next) => {
       });
     }
 
+    const cleanText = redactPII(parsed.data.text);
     const updateObj = {
       $push: {
         messages: {
-          sender: 'client',
-          text: redactPII(parsed.data.text),
+          sender: isFreelancer ? 'freelancer' : 'client',
+          text: cleanText,
           offerAmount: hasOffer ? parsed.data.offerAmount : null,
         },
       },
     };
 
-    if (hasOffer) {
+    if (hasOffer && isFreelancer) {
+      updateObj.$set = {
+        status: 'negotiating',
+        priceChangeRequest: {
+          requestedBudget: parsed.data.offerAmount,
+          reason: cleanText,
+          status: 'pending',
+          requestedAt: new Date(),
+        },
+      };
+    } else if (hasOffer) {
       updateObj.$set = {
         budget: parsed.data.offerAmount,
         status: 'negotiating',
@@ -297,11 +347,12 @@ router.post('/:id/messages', async (req, res, next) => {
     }
 
     const updated = await WorkRequest.findOneAndUpdate(
-      { _id: id, ownerId: req.user.id },
+      accessFilter,
       updateObj,
       { returnDocument: 'after', runValidators: true }
     )
       .populate('freelancerId')
+      .populate('ownerId', 'name email')
       .lean();
 
     if (!updated) {
