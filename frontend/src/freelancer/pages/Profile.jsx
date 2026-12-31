@@ -10,6 +10,8 @@ import PortfolioSection from '../components/profile/PortfolioSection.jsx';
 import AvailabilitySection from '../components/profile/AvailabilitySection.jsx';
 import ProfileToast from '../components/profile/ProfileToast.jsx';
 import ReviewSummaryCard from '../components/reviews/ReviewSummaryCard.jsx';
+import MemberTicketCard from '../../components/ui/MemberTicketCard.jsx';
+import ProfileStatsSidebar from '../../components/ui/ProfileStatsSidebar.jsx';
 import {
   fetchFreelancerProfile,
   createFreelancerProfile,
@@ -66,7 +68,7 @@ function validateProfile(form) {
 }
 
 export default function Profile() {
-  const { getAccessToken } = useFreelancerAuth();
+  const { user, getAccessToken } = useFreelancerAuth();
 
   const [savedProfile, setSavedProfile] = useState(null);
   const [formState, setFormState] = useState(createEmptyProfileForm());
@@ -228,79 +230,105 @@ export default function Profile() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="br-profile-shell space-y-6">
       <PageHeader
         title="My Profile"
-        description="Manage your personal information, skills, portfolio, and availability."
+        description="Your customizable BriefReady pass, statistics, skills, and portfolio."
       />
 
       <ProfileToast toast={toast} onDismiss={() => setToast(null)} />
 
-      <ProfileHeader
-        profile={formState}
-        hasSavedProfile={Boolean(savedProfile)}
-        isEditing={isEditing}
-        isSaving={isSaving}
-        isUploadingAvatar={isUploadingAvatar}
-        onUploadAvatar={handleUploadAvatar}
-        onEdit={handleEdit}
-        onCancel={handleCancel}
-        onSave={handleSave}
-      />
-
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left main column */}
-        <div className="space-y-6 lg:col-span-8">
-          <PersonalInfoSection
-            data={formState.personalInfo}
+      {/* Top Bento Hero Row: Identity Card (Left) + 3D Member Pass (Right) */}
+      <div className="br-prof-bento-top">
+        <div className="br-prof-top-left">
+          <ProfileHeader
+            profile={formState}
+            hasSavedProfile={Boolean(savedProfile)}
             isEditing={isEditing}
+            isSaving={isSaving}
             isUploadingAvatar={isUploadingAvatar}
-            errors={errors}
-            onChange={handleSectionChange}
             onUploadAvatar={handleUploadAvatar}
+            onEdit={handleEdit}
+            onCancel={handleCancel}
+            onSave={handleSave}
           />
-
-          <ProfessionalDetailsSection
-            data={formState.professionalDetails}
-            isEditing={isEditing}
-            errors={errors}
-            onChange={handleSectionChange}
-          />
-
-          <SkillsSection
-            skills={formState.skills}
-            isEditing={isEditing}
-            onChange={handleSectionChange}
-          />
-
-          <InterestsSection
-            interests={formState.interests}
-            isEditing={isEditing}
-            onChange={handleSectionChange}
-          />
-
-          <PortfolioSection
-            portfolio={formState.portfolio}
-            isEditing={isEditing}
-            onChange={handleSectionChange}
-          />
-
-          <AvailabilitySection
-            data={formState.availability}
-            isEditing={isEditing}
-            errors={errors}
-            onChange={handleSectionChange}
+          <ProfileStatsSidebar
+            role="freelancer"
+            completionPercent={liveCompletion?.percentage ?? 0}
+            missingItems={liveCompletion?.missingFields || []}
+            strikes={user?.strikes || 0}
+            stats={[
+              { label: 'Portfolio works', value: formState.portfolio.length },
+              { label: 'Skills listed', value: formState.skills.length },
+              { label: 'Avg. rating', value: ratingSummary?.averageRating ? `${Number(ratingSummary.averageRating).toFixed(1)} ★` : 'New' },
+              { label: 'Reviews', value: ratingSummary?.totalReviews || 0 },
+            ]}
           />
         </div>
 
-        {/* Right sticky column */}
-        <div className="space-y-6 lg:col-span-4">
-          <div className="space-y-6 lg:sticky lg:top-24">
-            <ProfileCompletionCard completion={liveCompletion} />
-            <ReviewSummaryCard summary={ratingSummary} />
-          </div>
+        <div className="br-prof-top-right">
+          <MemberTicketCard
+            role="freelancer"
+            name={formState.personalInfo.fullName || user?.name}
+            subtitle={formState.professionalDetails.headline || 'Freelancer on BriefReady'}
+            location={formState.personalInfo.location || 'Remote'}
+            avatarUrl={formState.personalInfo.profilePicture}
+            projectsCount={formState.portfolio.length}
+            completedCount={ratingSummary?.totalReviews || 0}
+            skills={formState.skills}
+            strikes={user?.strikes || 0}
+            rating={ratingSummary?.averageRating || null}
+            storageKey={`br_ticket_freelancer_${user?.id || 'me'}`}
+          />
         </div>
       </div>
+
+      {/* Symmetrical 2-Column Bento Grid for Details */}
+      <div className="br-prof-bento-grid">
+        <PersonalInfoSection
+          data={formState.personalInfo}
+          isEditing={isEditing}
+          isUploadingAvatar={isUploadingAvatar}
+          errors={errors}
+          onChange={handleSectionChange}
+          onUploadAvatar={handleUploadAvatar}
+        />
+
+        <ProfessionalDetailsSection
+          data={formState.professionalDetails}
+          isEditing={isEditing}
+          errors={errors}
+          onChange={handleSectionChange}
+        />
+
+        <SkillsSection
+          skills={formState.skills}
+          isEditing={isEditing}
+          onChange={handleSectionChange}
+        />
+
+        <AvailabilitySection
+          data={formState.availability}
+          isEditing={isEditing}
+          errors={errors}
+          onChange={handleSectionChange}
+        />
+
+        <InterestsSection
+          interests={formState.interests}
+          isEditing={isEditing}
+          onChange={handleSectionChange}
+        />
+
+        <ReviewSummaryCard summary={ratingSummary} />
+      </div>
+
+      {/* Full-width Portfolio Showcase */}
+      <PortfolioSection
+        portfolio={formState.portfolio}
+        isEditing={isEditing}
+        onChange={handleSectionChange}
+      />
 
       {/* Bottom action bar while editing */}
       {isEditing && (

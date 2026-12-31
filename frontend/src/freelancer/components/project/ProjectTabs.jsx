@@ -1,10 +1,12 @@
 export const WORKSPACE_TABS = [
   { id: 'overview', label: 'Overview' },
   { id: 'tasks', label: 'Tasks' },
+  { id: 'ai', label: 'AI Assistant' },
   { id: 'negotiations', label: 'Negotiations' },
   { id: 'deadlines', label: 'Deadlines' },
   { id: 'milestones', label: 'Milestones' },
   { id: 'deliverables', label: 'Deliverables' },
+  { id: 'reviews', label: 'Reviews' },
   { id: 'activity', label: 'Activity' },
 ];
 

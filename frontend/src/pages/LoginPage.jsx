@@ -3,10 +3,14 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { AnimatedText } from '../components/ui/AnimatedText.jsx';
+import SkyThemeToggle from '../components/ui/SkyThemeToggle.jsx';
+import PasswordInput from '../components/ui/PasswordInput.jsx';
 import { ShieldIcon } from '../components/Icons.jsx';
+import { useTheme } from '../hooks/useTheme.js';
 
 function LoginPage() {
   const { user, loading, login } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const [email, setEmail] = useState('');
@@ -37,7 +41,7 @@ function LoginPage() {
     <div className="auth-split">
       <section className="auth-showcase" aria-hidden="true">
         <div className="showcase-top">
-          <BrandLogo variant="light" />
+          <BrandLogo variant="inline" />
         </div>
         <div className="showcase-body">
           <h2 className="display-headline">
@@ -82,17 +86,20 @@ function LoginPage() {
           </div>
 
           <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="auth-heading">
-              <h1>
-                <AnimatedText
-                  text="Welcome back."
-                  minWeight={320}
-                  maxWeight={800}
-                  animationDuration={2.2}
-                  delayMultiplier={0.1}
-                />
-              </h1>
-              <p className="muted">Log in to your client or freelancer workspace.</p>
+            <div className="auth-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+              <div>
+                <h1>
+                  <AnimatedText
+                    text="Welcome back."
+                    minWeight={320}
+                    maxWeight={800}
+                    animationDuration={2.2}
+                    delayMultiplier={0.1}
+                  />
+                </h1>
+                <p className="muted">Log in to your client or freelancer workspace.</p>
+              </div>
+              <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
             </div>
 
             {error && (
@@ -115,18 +122,16 @@ function LoginPage() {
               />
             </div>
 
-            <div className="field">
-              <label htmlFor="login-password">Password</label>
-              <input
-                id="login-password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Enter your password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-            </div>
+            <PasswordInput
+              id="login-password"
+              label="Password"
+              autoComplete="current-password"
+              placeholder="Enter your password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              showStrength={false}
+            />
 
             <button className="btn btn-primary btn-lg" type="submit" disabled={submitting}>
               {submitting ? 'Logging in...' : 'Log in'}

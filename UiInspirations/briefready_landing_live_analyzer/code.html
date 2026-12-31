@@ -1,0 +1,493 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BriefReady — Turn Vague Client Messages Into Verified Scope</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'emerald-brand': '#059669',
+        'emerald-bright': '#10B981',
+        'light-primary': '#006948',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#00855D',
+        'light-on-primary-container': '#F5FFF7',
+        'light-secondary': '#3E6753',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#C0EDD3',
+        'light-on-secondary-container': '#0C3726',
+        'light-tertiary': '#9B3E3B',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFDAD7',
+        'light-on-tertiary-container': '#410004',
+        'light-warning': '#92400E',
+        'light-on-warning': '#FFFFFF',
+        'light-warning-container': '#FEF3C7',
+        'light-on-warning-container': '#78350F',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FCF8F9',
+        'light-on-background': '#1C1B1C',
+        'light-surface': '#FCF8F9',
+        'light-surface-dim': '#DCD9DA',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F6F3F4',
+        'light-surface-container': '#F0EDEE',
+        'light-surface-container-high': '#EBE7E8',
+        'light-surface-container-highest': '#E5E2E3',
+        'light-on-surface': '#1C1B1C',
+        'light-surface-variant': '#D8E6DC',
+        'light-on-surface-variant': '#3D4A42',
+        'light-outline': '#6D7A72',
+        'light-outline-variant': '#BCCAC0',
+        'light-inverse-surface': '#313031',
+        'light-inverse-on-surface': '#F3F0F1',
+        'light-inverse-primary': '#68DBA9',
+        'dark-primary': '#68DBA9',
+        'dark-on-primary': '#003825',
+        'dark-primary-container': '#25A475',
+        'dark-on-primary-container': '#002114',
+        'dark-secondary': '#A4D0B8',
+        'dark-on-secondary': '#0C3726',
+        'dark-secondary-container': '#28513E',
+        'dark-on-secondary-container': '#C0EDD3',
+        'dark-tertiary': '#FFB3AE',
+        'dark-on-tertiary': '#601214',
+        'dark-tertiary-container': '#7F2928',
+        'dark-on-tertiary-container': '#FFDAD7',
+        'dark-warning': '#FCD34D',
+        'dark-on-warning': '#451A03',
+        'dark-warning-container': '#78350F',
+        'dark-on-warning-container': '#FEF3C7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#131314',
+        'dark-on-background': '#E5E2E3',
+        'dark-surface': '#131314',
+        'dark-surface-dim': '#0E0E0F',
+        'dark-surface-bright': '#3A393A',
+        'dark-surface-container-lowest': '#0E0E0F',
+        'dark-surface-container-low': '#1C1B1C',
+        'dark-surface-container': '#201F20',
+        'dark-surface-container-high': '#2A2A2B',
+        'dark-surface-container-highest': '#353436',
+        'dark-on-surface': '#E5E2E3',
+        'dark-surface-variant': '#3D4A42',
+        'dark-on-surface-variant': '#BCCAC0',
+        'dark-outline': '#87948B',
+        'dark-outline-variant': '#3D4A42',
+        'dark-inverse-surface': '#E5E2E3',
+        'dark-inverse-on-surface': '#313031',
+        'dark-inverse-primary': '#006C4A',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section-sm': '32px',
+        'section-lg': '48px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Geist"', 'sans-serif'],
+        'body': ['"Geist"', 'sans-serif'],
+        'label': ['"Geist"', 'sans-serif'],
+        'mono': ['"Geist Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['48px', { lineHeight: '54px', letterSpacing: '-1.2px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '600' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container dark:selection:bg-dark-secondary-container">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Top Navigation -->
+    <header class="sticky top-0 z-30 border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-lg sm:px-gutter-xl h-16 flex items-center justify-between gap-gutter-sm sm:gap-gutter-lg">
+        <a href="#top" class="flex items-center gap-gutter-sm shrink-0 group">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-mono text-mono-sm font-semibold">BR</span>
+          <span class="font-headline text-title-md sm:text-title-lg text-light-on-surface dark:text-dark-on-surface">BriefReady<span class="text-light-primary dark:text-dark-primary">.</span></span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-gutter-xl" aria-label="Primary">
+          <a href="#analyzer" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Analyzer</a>
+          <a href="#workflow" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Workflow</a>
+          <a href="#roles" class="font-label text-label-lg text-light-on-surface-variant dark:text-dark-on-surface-variant hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-state-change">Dual Portals</a>
+        </nav>
+
+        <div class="flex items-center gap-gutter-xs sm:gap-gutter-sm shrink-0">
+          <!-- COMPONENT: button-icon -->
+          <button id="theme-toggle" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Toggle light and dark theme" class="inline-flex items-center justify-center w-9 h-9 rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+            <span id="theme-icon" class="material-symbols-outlined text-[18px]" aria-hidden="true">dark_mode</span>
+          </button>
+
+          <!-- COMPONENT: button-secondary -->
+          <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center h-9 gap-gutter-sm px-gutter-md sm:px-gutter-lg rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-md hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span data-design-text-token="label-md">Log in</span>
+          </button>
+
+          <!-- COMPONENT: button-primary -->
+          <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center h-9 gap-gutter-sm px-gutter-md sm:px-gutter-lg rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-md hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change shrink-0">
+            <span data-design-text-token="label-md">Get started</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top" class="flex-1">
+      <!-- Interactive Spatial-to-Linear Hero Section -->
+      <section class="max-w-7xl mx-auto px-gutter-xl pt-section-sm pb-section-sm">
+        <div id="hero-stage" data-mode="spatial" class="relative min-h-[500px] rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-hidden flex flex-col items-center justify-center p-gutter-xl">
+          <!-- Mode Toggle Pill -->
+          <button id="hero-mode-toggle" type="button" class="relative z-20 mb-gutter-lg inline-flex items-center gap-gutter-sm px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant hover:border-light-primary dark:hover:border-dark-primary transition-colors duration-state-change">
+            <span class="w-2 h-2 rounded-full bg-light-primary dark:bg-dark-primary"></span>
+            <span id="hero-mode-label">Spatial → Click to align Linear</span>
+          </button>
+
+          <!-- Centered Hero Copy (visible in Spatial mode) -->
+          <div id="hero-center-copy" class="relative z-10 max-w-xl text-center flex flex-col items-center gap-gutter-md transition-opacity duration-surface-enter ease-surface-enter">
+            <h1 class="font-display text-display-lg-mobile sm:text-display-lg text-light-on-surface dark:text-dark-on-surface text-balance" data-design-text-token="display-lg">
+              BriefReady<span class="text-light-primary dark:text-dark-primary">.</span>
+            </h1>
+            <p class="font-body text-body-lg text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose text-pretty" data-design-text-token="body-lg">
+              Turn vague client messages into verified scope, find the right freelancer, and track every milestone.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-gutter-md pt-gutter-xs">
+              <!-- COMPONENT: button-primary -->
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary font-label text-label-lg hover:bg-light-primary-container dark:hover:bg-dark-primary-container transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Start free</span>
+              </button>
+
+              <!-- COMPONENT: button-secondary -->
+              <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-xl py-gutter-md rounded border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low text-light-on-surface dark:text-dark-on-surface font-label text-label-lg hover:bg-light-surface-container-low dark:hover:bg-dark-surface-container transition-colors duration-state-change ease-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">auto_awesome</span>
+                <span data-design-text-token="label-lg">Try without login</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 6 Floating Spatial Cards (collapse into a tight linear row on click) -->
+          <div id="spatial-cards" class="hidden md:block pointer-events-none absolute inset-0 z-0">
+            <!-- Card 1: Top-Left -->
+            <div data-spatial="translate(48px, 36px) rotate(-4deg)" data-linear="translate(120px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(48px, 36px) rotate(-4deg);">
+              <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">01 · Raw Request</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">&#34;Develop me a burger website!&#34;</p>
+            </div>
+
+            <!-- Card 2: Top-Center -->
+            <div data-spatial="translate(520px, 24px) rotate(2deg)" data-linear="translate(290px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-secondary-container dark:bg-dark-secondary-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(520px, 24px) rotate(2deg);">
+              <span class="font-mono text-mono-sm text-light-on-secondary-container dark:text-dark-on-secondary-container">02 · Confirmed</span>
+              <p class="font-body text-body-sm text-light-on-secondary-container dark:text-dark-on-secondary-container mt-gutter-xs">Menu + Online Ordering</p>
+            </div>
+
+            <!-- Card 3: Top-Right -->
+            <div data-spatial="translate(960px, 44px) rotate(5deg)" data-linear="translate(460px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-warning-container dark:bg-dark-warning-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(960px, 44px) rotate(5deg);">
+              <span class="font-mono text-mono-sm text-light-on-warning-container dark:text-dark-on-warning-container">03 · Unclear</span>
+              <p class="font-body text-body-sm text-light-on-warning-container dark:text-dark-on-warning-container mt-gutter-xs">Table booking in v1?</p>
+            </div>
+
+            <!-- Card 4: Bottom-Left -->
+            <div data-spatial="translate(64px, 340px) rotate(3deg)" data-linear="translate(630px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-error-container dark:bg-dark-error-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(64px, 340px) rotate(3deg);">
+              <span class="font-mono text-mono-sm text-light-on-error-container dark:text-dark-on-error-container">04 · Missing</span>
+              <p class="font-body text-body-sm text-light-on-error-container dark:text-dark-on-error-container mt-gutter-xs">Target budget &amp; currency</p>
+            </div>
+
+            <!-- Card 5: Bottom-Center -->
+            <div data-spatial="translate(510px, 376px) rotate(-2deg)" data-linear="translate(800px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-primary dark:border-dark-primary bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(510px, 376px) rotate(-2deg);">
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">05 · Scope v1</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">Dual-approved · $2,400</p>
+            </div>
+
+            <!-- Card 6: Bottom-Right -->
+            <div data-spatial="translate(940px, 336px) rotate(-4deg)" data-linear="translate(970px, 210px) rotate(0deg)" class="spatial-card absolute top-0 left-0 w-44 rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container p-gutter-md transition-transform duration-surface-enter ease-surface-enter" style="transform: translate(940px, 336px) rotate(-4deg);">
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">06 · Live Kanban</span>
+              <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface mt-gutter-xs">65% · M2 Stripe Checkout</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Interactive Mock Preview Window -->
+      <section id="analyzer" class="max-w-7xl mx-auto px-gutter-xl pb-section-lg">
+        <div class="rounded-lg border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low overflow-hidden">
+          <!-- Window Chrome -->
+          <div class="px-gutter-xl py-gutter-md border-b border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container flex flex-wrap items-center justify-between gap-gutter-md">
+            <div class="flex flex-wrap items-center gap-gutter-md">
+              <span class="font-mono text-mono-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="mono-sm">AI Brief Verifier</span>
+              <span class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-mono text-mono-sm" data-design-text-token="mono-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified_user</span>
+                1 email redacted
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Filter verification rows">
+              <button type="button" data-filter="all" class="filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-label text-label-sm">All (5)</button>
+              <button type="button" data-filter="confirmed" class="filter-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Confirmed (2)</button>
+              <button type="button" data-filter="unclear" class="filter-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Unclear (2)</button>
+              <button type="button" data-filter="missing" class="filter-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm">Missing (1)</button>
+            </div>
+          </div>
+
+          <!-- Split Input / Output -->
+          <div class="grid grid-cols-1 lg:grid-cols-12">
+            <!-- Left: Raw Client Input -->
+            <div class="lg:col-span-5 p-gutter-xl border-b lg:border-b-0 lg:border-r border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <span class="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="label-md">Raw client message</span>
+                <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant tabular-nums" data-design-text-token="mono-sm">186 / 3000 chars</span>
+              </div>
+              <div class="p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface leading-relaxed">
+                &#34;Mate, develop me a burger website! Needs a menu page, online ordering, maybe table booking, and launch by Feb 15. Reach me at <span class="px-gutter-xs rounded bg-light-surface-container-highest dark:bg-dark-surface-container-highest font-mono text-mono-sm">[EMAIL REDACTED]</span>&#34;
+              </div>
+              <div class="flex items-center justify-between pt-gutter-xs">
+                <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">PII scrubbed locally before analysis</span>
+                <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">9 slots checked</span>
+              </div>
+            </div>
+
+            <!-- Right: Structured Verification Rows -->
+            <div class="lg:col-span-7 p-gutter-xl flex flex-col gap-gutter-md" id="verification-rows">
+              <!-- Row 1: Confirmed -->
+              <div data-status="confirmed" class="verify-row p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Pages &amp; Structure</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">High priority</span>
+                  </div>
+                  <!-- COMPONENT: badge-success -->
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm">Confirmed</span>
+                  </span>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Quote: &#34;burger website! Needs a menu page, online ordering&#34;</p>
+              </div>
+
+              <!-- Row 2: Confirmed -->
+              <div data-status="confirmed" class="verify-row p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Deadline &amp; Timeline</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">High priority</span>
+                  </div>
+                  <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">check_circle</span>
+                    <span data-design-text-token="label-sm">Confirmed</span>
+                  </span>
+                </div>
+                <p class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="mono-sm">Quote: &#34;launch by Feb 15&#34;</p>
+              </div>
+
+              <!-- Row 3: Unclear -->
+              <div data-status="unclear" class="verify-row p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Features &amp; Functionality</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">High priority</span>
+                  </div>
+                  <!-- COMPONENT: badge-warning -->
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                    <span data-design-text-token="label-sm">Unclear</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Clarify: Is table booking required for Scope v1, and which payment gateway should process online orders?</p>
+              </div>
+
+              <!-- Row 4: Unclear -->
+              <div data-status="unclear" class="verify-row p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Design &amp; Style</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">Medium priority</span>
+                  </div>
+                  <span data-component-id="badge-warning" data-component-type="badge" data-component-variant="warning" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-warning-container dark:bg-dark-warning-container text-light-on-warning-container dark:text-dark-on-warning-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">help</span>
+                    <span data-design-text-token="label-sm">Unclear</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Clarify: Do you have existing brand colors, logo files, and menu photography ready?</p>
+              </div>
+
+              <!-- Row 5: Missing -->
+              <div data-status="missing" class="verify-row p-gutter-lg rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between gap-gutter-md">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Budget</span>
+                    <span class="font-mono text-mono-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">High priority</span>
+                  </div>
+                  <!-- COMPONENT: badge-error -->
+                  <span data-component-id="badge-error" data-component-type="badge" data-component-variant="error" role="status" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container font-label text-label-sm">
+                    <span class="material-symbols-outlined text-[14px]" aria-hidden="true">error</span>
+                    <span data-design-text-token="label-sm">Missing</span>
+                  </span>
+                </div>
+                <p class="font-body text-body-sm text-light-on-surface dark:text-dark-on-surface" data-design-text-token="body-sm">Ask client: What target budget range and currency (18 supported) should we lock for this build?</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Feature Cards -->
+      <section id="workflow" class="max-w-7xl mx-auto px-gutter-xl pb-section-lg">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg items-stretch">
+          <!-- COMPONENT: card-outlined -->
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Clear briefs</h3>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">9 slots</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Every requirement is tagged Confirmed, Unclear, or Missing with exact client quotes before Scope v1 is approved.
+            </p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Talent search</h3>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">8 fields</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Filter vetted specialists by skill-match percentage, 18 currencies, minimum rating, and newcomer availability.
+            </p>
+          </article>
+
+          <article data-component-id="card-outlined" data-component-type="card" data-component-variant="outlined" class="h-full rounded-md border border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-low p-gutter-xl flex flex-col gap-gutter-md">
+            <header class="flex items-center justify-between">
+              <h3 class="font-title text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Live tracking</h3>
+              <span class="font-mono text-mono-sm text-light-primary dark:text-dark-primary">Dual-role</span>
+            </header>
+            <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">
+              Freelancers run Kanban tasks and milestones while clients track read-only progress, locked budgets, and agreements.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="roles" class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-lowest dark:bg-dark-surface-container-lowest">
+      <div class="max-w-7xl mx-auto px-gutter-xl py-gutter-xl flex flex-wrap items-center justify-between gap-gutter-md">
+        <span class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">BriefReady — Structured client briefs &amp; dual-role delivery</span>
+        <div class="flex items-center gap-gutter-lg font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
+          <a href="#analyzer" class="hover:text-light-on-surface dark:hover:text-dark-on-surface">Try Brief Review</a>
+          <a href="#top" class="hover:text-light-on-surface dark:hover:text-dark-on-surface">Client Portal</a>
+          <a href="#top" class="hover:text-light-on-surface dark:hover:text-dark-on-surface">Freelancer Hub</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const toggle = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      toggle.addEventListener('click', function () {
+        const isDark = document.documentElement.classList.toggle('dark');
+        icon.textContent = isDark ? 'light_mode' : 'dark_mode';
+      });
+
+      const filterBtns = document.querySelectorAll('.filter-btn');
+      const rows = document.querySelectorAll('.verify-row');
+      filterBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+          filterBtns.forEach(function (b) {
+            b.className = 'filter-btn px-gutter-md py-gutter-xs rounded-full border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface-variant dark:text-dark-on-surface-variant font-label text-label-sm';
+          });
+          btn.className = 'filter-btn px-gutter-md py-gutter-xs rounded-full bg-light-on-surface dark:bg-dark-on-surface text-light-surface dark:text-dark-surface font-label text-label-sm';
+
+          rows.forEach(function (row) {
+            if (filter === 'all' || row.getAttribute('data-status') === filter) {
+              row.removeAttribute('hidden');
+            } else {
+              row.setAttribute('hidden', '');
+            }
+          });
+        });
+      });
+
+      const heroStage = document.getElementById('hero-stage');
+      const heroToggle = document.getElementById('hero-mode-toggle');
+      const heroLabel = document.getElementById('hero-mode-label');
+      const heroCopy = document.getElementById('hero-center-copy');
+      const spatialCards = document.querySelectorAll('.spatial-card');
+      if (heroToggle && heroStage) {
+        heroToggle.addEventListener('click', function () {
+          const isSpatial = heroStage.getAttribute('data-mode') === 'spatial';
+          const nextMode = isSpatial ? 'linear' : 'spatial';
+          heroStage.setAttribute('data-mode', nextMode);
+          heroLabel.textContent = nextMode === 'linear' ? 'Linear → Click to expand Spatial' : 'Spatial → Click to align Linear';
+          heroCopy.style.opacity = nextMode === 'linear' ? '0.08' : '1';
+          spatialCards.forEach(function (card) {
+            card.style.transform = card.getAttribute(nextMode === 'linear' ? 'data-linear' : 'data-spatial');
+          });
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

@@ -9,11 +9,14 @@ import {
   markNotificationRead,
 } from '../../services/notificationService.js';
 import { useFreelancerAuth } from '../../context/FreelancerAuthContext.jsx';
+import SkyThemeToggle from '../../../components/ui/SkyThemeToggle.jsx';
+import { useTheme } from '../../../hooks/useTheme.js';
 
 export default function Topbar({ onMenuClick }) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, getAccessToken, logout } = useFreelancerAuth();
+  const { theme, toggleTheme } = useTheme();
 
   const displayName = user?.name || FREELANCER_PROFILE_PREVIEW.name;
   const displayRole = user?.email || FREELANCER_PROFILE_PREVIEW.role;
@@ -158,6 +161,9 @@ export default function Topbar({ onMenuClick }) {
             className="w-56 rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-9 pr-3 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-100 lg:w-72"
           />
         </div>
+
+        {/* Animated Day/Night Sky Theme Toggle */}
+        <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
 
         {/* Live database-backed notifications */}
         <div className="relative" ref={notifRef}>

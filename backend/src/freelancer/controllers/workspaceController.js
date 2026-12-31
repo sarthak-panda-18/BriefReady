@@ -10,6 +10,7 @@ import Task from '../models/Task.js';
 import Milestone from '../models/Milestone.js';
 import FileAttachment from '../models/FileAttachment.js';
 import WorkSubmission from '../models/WorkSubmission.js';
+import Review from '../models/Review.js';
 import Freelancer from '../models/Freelancer.js';
 import {
   calculateMilestoneSummary,
@@ -24,8 +25,12 @@ import { sendError, sendSuccess } from '../utils/apiResponse.js';
 
 const DEV_PROFILE_KEY = 'dev-standalone-freelancer';
 
-async function resolveFreelancer(freelancerId) {
+async function resolveFreelancer(freelancerId, req) {
   if (!freelancerId || freelancerId === 'current') {
+    if (req?.user?.id && mongoose.isValidObjectId(req.user.id)) {
+      const owned = await Freelancer.findOne({ userId: req.user.id });
+      if (owned) return owned;
+    }
     return Freelancer.findOne({ devProfileKey: DEV_PROFILE_KEY });
   }
   if (!mongoose.isValidObjectId(freelancerId)) return null;
@@ -221,7 +226,7 @@ export async function createWorkspace(req, res) {
  */
 export async function getFreelancerWorkspaces(req, res) {
   try {
-    const freelancer = await resolveFreelancer(req.params.freelancerId);
+    const freelancer = await resolveFreelancer(req.params.freelancerId, req);
     if (!freelancer) {
       return sendSuccess(
         res,
@@ -321,19 +326,35 @@ export async function getWorkspaceById(req, res) {
     const workspace = await ProjectWorkspace.findById(workspaceId)
       .populate('projectId', 'title description category clientInformation requiredSkills deliverables budget duration')
       .populate('agreementId')
-      .populate('freelancerId', 'personalInfo professionalDetails')
+      .populate('freelancerId', 'personalInfo professionalDetails userId')
       .lean();
 
     if (!workspace) {
       return sendError(res, 'Workspace not found', 404);
     }
 
-    // Ownership verification when authenticated or in single-profile dev mode
-    if (req.user?.id && String(workspace.freelancerId?._id || workspace.freelancerId) !== String(req.user.id)) {
-      return sendError(res, 'You are not authorized to access this project workspace.', 403);
+    // Ownership verification: compare authenticated User ID against Freelancer.userId (not Freelancer._id)
+    if (req.user?.id) {
+      const ownerUserId = workspace.freelancerId?.userId
+        ? String(workspace.freelancerId.userId)
+        : null;
+      if (ownerUserId) {
+        if (ownerUserId !== String(req.user.id)) {
+          return sendError(res, 'You are not authorized to access this project workspace.', 403);
+        }
+      } else {
+        const currentFreelancer = await resolveFreelancer('current', req);
+        if (
+          !currentFreelancer ||
+          String(workspace.freelancerId?._id || workspace.freelancerId) !== String(currentFreelancer._id)
+        ) {
+          return sendError(res, 'You are not authorized to access this project workspace.', 403);
+        }
+      }
     }
 
-    const [tasks, milestones, files, submissions, extensionRequests] = await Promise.all([
+    const projectObjectId = workspace.projectId?._id || workspace.projectId;
+    const [tasks, milestones, files, submissions, extensionRequests, reviews] = await Promise.all([
       Task.find({ workspaceId })
         .populate('attachments', 'originalName mimeType sizeBytes uploadedAt')
         .sort({ createdAt: -1 })
@@ -345,6 +366,9 @@ export async function getWorkspaceById(req, res) {
         .sort({ submittedAt: -1 })
         .lean(),
       DeadlineExtensionRequest.find({ workspaceId }).sort({ requestedAt: -1 }).lean(),
+      projectObjectId
+        ? Review.find({ projectId: projectObjectId }).sort({ createdAt: -1 }).lean()
+        : Promise.resolve([]),
     ]);
 
     // Fetch strictly the negotiation linked to this workspace's agreement/proposal
@@ -433,6 +457,13 @@ export async function getWorkspaceById(req, res) {
         files,
         submissions,
         negotiationData,
+        reviews: reviews.map((r) => ({
+          ...r,
+          categoryRatings:
+            r.categoryRatings instanceof Map
+              ? Object.fromEntries(r.categoryRatings)
+              : r.categoryRatings,
+        })),
         upcomingDeadlines,
         activity,
       },

@@ -1,10 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Lenis from 'lenis';
 import { AuthProvider, getHomePathForRole, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
-import BrandLogo from './components/BrandLogo.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -14,6 +13,8 @@ import FreelancerApp from './freelancer/FreelancerApp.jsx';
 
 function HomeRoute() {
   const { user, loading } = useAuth();
+  const location = useLocation();
+  const forceLanding = new URLSearchParams(location.search).get('landing') === '1';
 
   if (loading) {
     return (
@@ -23,7 +24,11 @@ function HomeRoute() {
     );
   }
 
-  return user ? <Navigate to={getHomePathForRole(user.role)} replace /> : <LandingPage />;
+  return user && !forceLanding ? (
+    <Navigate to={getHomePathForRole(user.role)} replace />
+  ) : (
+    <LandingPage />
+  );
 }
 
 function AnimatedRoutes({ onReplayIntro }) {
@@ -34,13 +39,14 @@ function AnimatedRoutes({ onReplayIntro }) {
       <motion.div
         key={location.pathname}
         className="route-transition-wrap"
-        initial={{ opacity: 0, y: 16, filter: 'blur(4px)' }}
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        exit={{ opacity: 0, y: -12, filter: 'blur(4px)' }}
-        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
       >
         <Routes location={location}>
           <Route path="/" element={<HomeRoute />} />
+          <Route path="/home" element={<LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route
@@ -68,9 +74,6 @@ function AnimatedRoutes({ onReplayIntro }) {
 }
 
 function App() {
-  // Always play the BR -> BriefReady intro first whenever the website opens.
-  const [showIntro, setShowIntro] = useState(true);
-
   useEffect(() => {
     const lenis = new Lenis({
       autoRaf: true,
@@ -85,29 +88,11 @@ function App() {
 
   return (
     <AuthProvider>
-      <AnimatePresence>
-        {showIntro && (
-          <BrandLogo
-            key="br-intro"
-            variant="intro"
-            onDone={() => setShowIntro(false)}
-          />
-        )}
-      </AnimatePresence>
-      <motion.div
-        className="app-reveal-shell"
-        initial={false}
-        animate={
-          showIntro
-            ? { opacity: 0.15, scale: 0.965, y: 22, filter: 'blur(6px)' }
-            : { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)' }
-        }
-        transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-      >
+      <div className="app-reveal-shell">
         <BrowserRouter>
-          <AnimatedRoutes onReplayIntro={() => setShowIntro(true)} />
+          <AnimatedRoutes onReplayIntro={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
         </BrowserRouter>
-      </motion.div>
+      </div>
     </AuthProvider>
   );
 }
