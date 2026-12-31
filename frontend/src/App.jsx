@@ -17,15 +17,13 @@ function HomeRoute() {
   const location = useLocation();
   const forceLanding = new URLSearchParams(location.search).get('landing') === '1';
 
-  if (loading) {
-    return null;
+  // Render LandingPage immediately at 0ms — never block the starting animation
+  // behind the Render backend /api/auth/me cold-start check.
+  if (!loading && user && !forceLanding) {
+    return <Navigate to={getHomePathForRole(user.role)} replace />;
   }
 
-  return user && !forceLanding ? (
-    <Navigate to={getHomePathForRole(user.role)} replace />
-  ) : (
-    <LandingPage />
-  );
+  return <LandingPage />;
 }
 
 function AnimatedRoutes({ onReplayIntro }) {
@@ -36,7 +34,7 @@ function AnimatedRoutes({ onReplayIntro }) {
     : location.pathname;
 
   return (
-    <AnimatePresence mode="wait">
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={routeKey}
         className="route-transition-wrap"

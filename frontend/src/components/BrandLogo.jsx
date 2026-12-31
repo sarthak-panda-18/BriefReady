@@ -22,10 +22,10 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
     document.documentElement.classList.add('br-intro-active');
     document.body.classList.add('br-intro-active');
 
-    const t1 = setTimeout(() => setPhase('meet'), 180);
-    const t2 = setTimeout(() => setPhase('settle'), 1650);
-    const t3 = setTimeout(() => setPhase('expanded'), 2700);
-    const t4 = setTimeout(() => dismiss(), 3450);
+    const t1 = setTimeout(() => setPhase('meet'), 80);
+    const t2 = setTimeout(() => setPhase('settle'), 950);
+    const t3 = setTimeout(() => setPhase('expanded'), 1650);
+    const t4 = setTimeout(() => dismiss(), 2300);
 
     let dismissed = false;
     function dismiss() {
