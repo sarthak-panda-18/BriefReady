@@ -5,11 +5,7 @@ function ProtectedRoute({ children, allowedRoles }) {
   const { user, loading } = useAuth();
 
   if (loading) {
-    return (
-      <main className="page">
-        <p className="muted">Checking your session...</p>
-      </main>
-    );
+    return null;
   }
 
   if (!user) {

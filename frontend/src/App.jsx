@@ -18,11 +18,7 @@ function HomeRoute() {
   const forceLanding = new URLSearchParams(location.search).get('landing') === '1';
 
   if (loading) {
-    return (
-      <main className="page">
-        <p className="muted">Loading...</p>
-      </main>
-    );
+    return null;
   }
 
   return user && !forceLanding ? (
