@@ -80,6 +80,12 @@ const userSchema = new mongoose.Schema(
       type: [String],
       default: [],
     },
+    defaultCurrency: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 8,
+    },
     strikes: {
       type: Number,
       default: 0,

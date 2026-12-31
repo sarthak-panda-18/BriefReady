@@ -11,6 +11,109 @@ export const INDUSTRIES = [
   'Other',
 ];
 
+export const INDUSTRY_SPECIALTY_FIELDS = {
+  'Food & Hospitality': [
+    'Restaurant Websites',
+    'Online Ordering & Delivery',
+    'Menu & QR Design',
+    'Table Reservation Systems',
+    'Food Photography & Video',
+    'Local SEO & Reviews',
+    'POS & Billing Integrations',
+    'Brand Identity',
+  ],
+  'SaaS & Technology': [
+    'Full-Stack Web Apps',
+    'Cloud & DevOps',
+    'API & Microservices',
+    'UI/UX Design Systems',
+    'AI & Automation',
+    'Security & Audits',
+    'Mobile Apps',
+    'Technical Writing',
+  ],
+  'E-Commerce & Retail': [
+    'Shopify & WooCommerce',
+    'Payment & Checkout Setup',
+    'Inventory Management',
+    'Product Photography',
+    'Conversion Optimization',
+    'Mobile Shopping Apps',
+    'Email & Retention Marketing',
+    'SEO & Paid Ads',
+  ],
+  'Healthcare & Wellness': [
+    'Patient Portals & Booking',
+    'Telehealth Apps',
+    'Clinic Websites',
+    'Wellness & Fitness Apps',
+    'Medical Content Writing',
+    'Compliance & Security',
+    'Brand & Visual Identity',
+    'Analytics Dashboards',
+  ],
+  'Education & EdTech': [
+    'LMS Platforms',
+    'Interactive Course Apps',
+    'Student Dashboards',
+    'Video Production & Editing',
+    'Curriculum & Content Design',
+    'Quiz & Assessment Tools',
+    'Mobile Learning Apps',
+    'SEO & Growth',
+  ],
+  'Finance & FinTech': [
+    'Payment Gateway Integration',
+    'Financial Dashboards',
+    'KYC & Compliance Flows',
+    'Mobile Banking UI',
+    'Security & Audits',
+    'Data & Analytics Pipelines',
+    'AI Fraud Detection',
+    'Fintech Copywriting',
+  ],
+  'Real Estate': [
+    'Property Listing Portals',
+    '3D Virtual Tours & Video',
+    'Lead Capture & CRM',
+    'Interactive Maps & Search',
+    'Broker & Agent Websites',
+    'Floor Plan & Visual Design',
+    'Local SEO & Ads',
+    'Booking & Visit Scheduling',
+  ],
+  'Media & Entertainment': [
+    'Video Editing & Motion',
+    'Streaming Platforms',
+    'Podcast & Audio Production',
+    'Creator Websites',
+    'Social Media Graphics',
+    'Thumbnail & Brand Design',
+    'Event Ticketing Apps',
+    'Content Strategy',
+  ],
+  'Agency & Consulting': [
+    'Client Portals',
+    'Pitch Decks & Branding',
+    'Marketing Websites',
+    'CRM & Workflow Automation',
+    'Case Study Copywriting',
+    'UI/UX Prototyping',
+    'Analytics & Reporting',
+    'Lead Generation Funnels',
+  ],
+  Other: [
+    'Web Development',
+    'UI/UX Design',
+    'Mobile Apps',
+    'E-Commerce',
+    'AI & Automation',
+    'Copywriting & SEO',
+    'Video & Motion',
+    'Branding & Graphics',
+  ],
+};
+
 export const CATEGORY_CATALOG = {
   'Web Development': {
     subcategories: ['Marketing Sites', 'Full-Stack Web Apps', 'Dashboards', 'APIs & Backends'],
@@ -75,24 +178,55 @@ export const CURRENCIES = [
   { code: 'KRW', symbol: '₩', label: 'KRW (₩) — South Korean Won', rateFromUsd: 1380 },
 ];
 
+let activeDefaultCurrency = '';
+
+export function setDefaultCurrency(code = '') {
+  const cleaned = String(code || '').trim().toUpperCase();
+  const valid = CURRENCIES.some((c) => c.code === cleaned);
+  activeDefaultCurrency = valid ? cleaned : '';
+}
+
+export function getDefaultCurrency() {
+  return activeDefaultCurrency;
+}
+
+export function convertCurrency(amount, fromCode = 'USD', toCode = 'USD') {
+  const num = Number(amount || 0);
+  if (!num || fromCode === toCode) return Math.round(num);
+  const from = CURRENCIES.find((c) => c.code === fromCode);
+  const to = CURRENCIES.find((c) => c.code === toCode);
+  if (!from || !to) return Math.round(num);
+  const inUsd = num / from.rateFromUsd;
+  return Math.round(inUsd * to.rateFromUsd);
+}
+
 export function getCurrencySymbol(currencyCode = 'USD') {
-  const found = CURRENCIES.find((c) => c.code === currencyCode);
-  return found ? found.symbol : `${currencyCode} `;
+  const code = activeDefaultCurrency || currencyCode || 'USD';
+  const found = CURRENCIES.find((c) => c.code === code);
+  return found ? found.symbol : `${code} `;
 }
 
 export function formatMoney(amount, currencyCode = 'USD') {
-  const symbol = getCurrencySymbol(currencyCode);
-  return `${symbol}${Number(amount || 0).toLocaleString()}`;
+  const targetCode = activeDefaultCurrency || currencyCode || 'USD';
+  const sourceCode = currencyCode || 'USD';
+  const displayAmount = activeDefaultCurrency
+    ? convertCurrency(amount, sourceCode, targetCode)
+    : Number(amount || 0);
+  const found = CURRENCIES.find((c) => c.code === targetCode);
+  const symbol = found ? found.symbol : `${targetCode} `;
+  return `${symbol}${displayAmount.toLocaleString()}`;
 }
 
 export function convertUsdAmount(usdAmount, currencyCode = 'USD') {
-  const found = CURRENCIES.find((c) => c.code === currencyCode);
+  const code = activeDefaultCurrency || currencyCode || 'USD';
+  const found = CURRENCIES.find((c) => c.code === code);
   const rate = found ? found.rateFromUsd : 1;
   return Math.round(Number(usdAmount || 0) * rate);
 }
 
 export function formatRateFromUsd(usdHourly, currencyCode = 'USD') {
-  return `${formatMoney(convertUsdAmount(usdHourly, currencyCode), currencyCode)}/hr`;
+  const targetCode = activeDefaultCurrency || currencyCode || 'USD';
+  return `${formatMoney(convertUsdAmount(usdHourly, targetCode), targetCode)}/hr`;
 }
 
 export const POPULAR_LOCATIONS = [

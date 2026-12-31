@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 import Icon from '../common/Icons.jsx';
 
 export default function MilestoneTracker({
@@ -118,16 +119,18 @@ export default function MilestoneTracker({
                   {ms.description ? ` · ${ms.description}` : ''}
                 </p>
               </div>
-              <select
-                value={ms.status}
-                disabled={isBusy}
-                onChange={(e) => onUpdateStatus(ms._id, e.target.value)}
-                className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700"
-              >
-                <option value="PENDING">Pending</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="COMPLETED">Completed</option>
-              </select>
+              <div className="w-36 shrink-0">
+                <AnimatedSelect
+                  value={ms.status}
+                  disabled={isBusy}
+                  onChange={(val) => onUpdateStatus(ms._id, val)}
+                  options={[
+                    { value: 'PENDING', label: 'Pending' },
+                    { value: 'IN_PROGRESS', label: 'In Progress' },
+                    { value: 'COMPLETED', label: 'Completed' },
+                  ]}
+                />
+              </div>
             </li>
           ))}
         </ul>

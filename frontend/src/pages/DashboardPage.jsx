@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import FieldsSection from '../components/dashboard/FieldsSection.jsx';
 import FreelancersSection from '../components/dashboard/FreelancersSection.jsx';
 import TrackingSection from '../components/dashboard/TrackingSection.jsx';
+import PastProjectsSection from '../components/dashboard/PastProjectsSection.jsx';
 import StrikesSection from '../components/dashboard/StrikesSection.jsx';
 import BriefReviewSection from '../components/dashboard/BriefReviewSection.jsx';
 import OverviewSection from '../components/dashboard/OverviewSection.jsx';
@@ -33,6 +34,7 @@ const TAB_LABELS = {
   fields: 'Fields of Interest',
   freelancers: 'Find Freelancers',
   tracking: 'Request Tracking',
+  past: 'Past Projects',
   profile: 'Profile',
   strikes: 'Trust & Safety',
   review: 'Brief Review',
@@ -422,13 +424,14 @@ function DashboardPage({ onReplayIntro }) {
     { key: 'projects', label: 'Projects', icon: 'briefcase', count: projects.length },
     { key: 'create', label: 'New Project', icon: 'plus' },
     { key: 'freelancers', label: 'Freelancers', icon: 'compass', count: freelancers.length },
-    { key: 'tracking', label: 'Tracking', icon: 'messageSquare', count: requests.length },
+    { key: 'tracking', label: 'Tracking', icon: 'activity', count: requests.filter((r) => ['assigned', 'negotiating', 'in_progress'].includes(r.status)).length },
+    { key: 'past', label: 'Past Projects', icon: 'checkCircle', count: requests.filter((r) => r.status === 'completed').length + projects.filter((p) => p.status === 'completed').length },
     { key: 'review', label: 'Brief Review', icon: 'fileText' },
     { key: 'strikes', label: 'Trust & Safety', icon: 'shieldCheck', count: `${user?.strikes || 0}/3`, warn: (user?.strikes || 0) > 0 },
     { key: 'profile', label: 'My Profile', icon: 'user' },
   ];
 
-  const recentMessages = requests.slice(0, 4).map((req) => ({
+  const recentMessages = requests.map((req) => ({
     id: req.id,
     name: req.freelancer?.name || 'Freelancer',
     subtitle: req.title,
@@ -619,6 +622,7 @@ function DashboardPage({ onReplayIntro }) {
                       loading={loadingProjects}
                       onGoCreate={() => setActiveTab('create')}
                       onRefreshProject={handleRefreshProject}
+                      onOpenCommunication={() => setActiveTab('tracking')}
                       showToast={showToast}
                     />
                   )}
@@ -660,8 +664,34 @@ function DashboardPage({ onReplayIntro }) {
                     />
                   )}
 
+                  {activeTab === 'past' && (
+                    <PastProjectsSection
+                      projects={projects}
+                      requests={requests}
+                      loading={loadingProjects || loadingRequests}
+                      onGoTracking={() => setActiveTab('tracking')}
+                    />
+                  )}
+
                   {activeTab === 'profile' && (
-                    <ProfileSection user={user} projects={projects} onSaveProfile={handleSaveProfile} />
+                    <ProfileSection
+                      user={user}
+                      projects={projects}
+                      onSaveProfile={handleSaveProfile}
+                      onSavePreferredFields={async (nextFields) => {
+                        const res = await fetch('/api/auth/preferences', {
+                          method: 'PATCH',
+                          headers: { 'Content-Type': 'application/json' },
+                          credentials: 'include',
+                          body: JSON.stringify({ preferredFields: nextFields }),
+                        });
+                        const data = await res.json().catch(() => ({}));
+                        if (res.ok && data.user) {
+                          setSelectedFields(data.user.preferredFields || []);
+                          setUser(data.user);
+                        }
+                      }}
+                    />
                   )}
 
                   {activeTab === 'strikes' && (

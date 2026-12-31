@@ -13,7 +13,7 @@ export default function MyProjects() {
   const navigate = useNavigate();
   const { getAccessToken } = useFreelancerAuth();
 
-  const [filter, setFilter] = useState('ALL');
+  const [filter, setFilter] = useState('ACTIVE');
   const [workspaces, setWorkspaces] = useState([]);
   const [readyAgreements, setReadyAgreements] = useState([]);
   const [hasProfile, setHasProfile] = useState(true);
@@ -92,10 +92,10 @@ export default function MyProjects() {
             {readyAgreements.map((ag) => (
               <article
                 key={ag._id}
-                className="flex flex-col justify-between rounded-xl border border-emerald-200 bg-emerald-50/50 p-5"
+                className="request-detail flex flex-col justify-between p-5"
               >
                 <div>
-                  <span className="inline-flex rounded-full border border-emerald-200 bg-white px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                  <span className="badge badge-confirmed">
                     AGREED · Rev #{ag.revision}
                   </span>
                   <h4 className="mt-2 text-base font-semibold text-slate-900">
@@ -114,7 +114,7 @@ export default function MyProjects() {
                   type="button"
                   disabled={isCreating}
                   onClick={() => handleLaunchWorkspace(ag._id)}
-                  className="mt-4 inline-flex items-center justify-center rounded-lg bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+                  className="btn btn-primary btn-sm mt-4"
                 >
                   {isCreating ? 'Launching...' : 'Launch Project Workspace'}
                 </button>
@@ -128,9 +128,8 @@ export default function MyProjects() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap gap-1.5">
             {[
-              ['ALL', 'All', workspaces.length],
-              ['ACTIVE', 'Active', workspaces.filter((w) => w.status === 'ACTIVE').length],
-              ['COMPLETED', 'Completed', workspaces.filter((w) => w.status === 'COMPLETED').length],
+              ['ACTIVE', 'Current', workspaces.filter((w) => w.status === 'ACTIVE').length],
+              ['COMPLETED', 'Past Completed', workspaces.filter((w) => w.status === 'COMPLETED').length],
             ].map(([val, label, count]) => (
               <button
                 key={val}

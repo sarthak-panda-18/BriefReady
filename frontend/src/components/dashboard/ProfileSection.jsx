@@ -1,10 +1,15 @@
-import { useEffect, useState } from 'react';
-import { INDUSTRIES, POPULAR_LOCATIONS } from '../../constants/catalog.js';
+import { useEffect, useRef, useState } from 'react';
+import {
+  CURRENCIES,
+  INDUSTRIES,
+  INDUSTRY_SPECIALTY_FIELDS,
+  POPULAR_LOCATIONS,
+} from '../../constants/catalog.js';
 import { AnimatedSelect } from '../ui/AnimatedSelect.jsx';
 import MemberTicketCard from '../ui/MemberTicketCard.jsx';
 import ProfileStatsSidebar from '../ui/ProfileStatsSidebar.jsx';
 
-function ProfileSection({ user, projects = [], onSaveProfile }) {
+function ProfileSection({ user, projects = [], onSaveProfile, onSavePreferredFields }) {
   const [name, setName] = useState(user?.name || '');
   const [avatarUrl, setAvatarUrl] = useState(user?.avatarUrl || '');
   const [accountType, setAccountType] = useState(user?.accountType || 'individual');
@@ -12,12 +17,26 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
   const [industry, setIndustry] = useState(user?.industry || INDUSTRIES[0]);
   const [location, setLocation] = useState(user?.location || '');
   const [locOpen, setLocOpen] = useState(false);
+  const [preferredFields, setPreferredFields] = useState(user?.preferredFields || []);
+  const [fieldsOpen, setFieldsOpen] = useState(false);
+  const fieldsRef = useRef(null);
+  const [defaultCurrency, setDefaultCurrency] = useState(user?.defaultCurrency || '');
   const [bio, setBio] = useState(user?.bio || '');
 
   const filteredLocations = POPULAR_LOCATIONS.filter((loc) =>
     loc.toLowerCase().includes(location.trim().toLowerCase())
   );
+  const availableSpecialtyFields =
+    INDUSTRY_SPECIALTY_FIELDS[industry] || INDUSTRY_SPECIALTY_FIELDS.Other;
   const [saving, setSaving] = useState(false);
+
+  function handleIndustryChange(nextIndustry) {
+    setIndustry(nextIndustry);
+    const allowed = new Set(
+      INDUSTRY_SPECIALTY_FIELDS[nextIndustry] || INDUSTRY_SPECIALTY_FIELDS.Other
+    );
+    setPreferredFields((prev) => prev.filter((item) => allowed.has(item)));
+  }
 
   useEffect(() => {
     setName(user?.name || '');
@@ -26,8 +45,28 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
     setCompanyName(user?.companyName || '');
     setIndustry(user?.industry || INDUSTRIES[0]);
     setLocation(user?.location || '');
+    setPreferredFields(user?.preferredFields || []);
+    setDefaultCurrency(user?.defaultCurrency || '');
     setBio(user?.bio || '');
   }, [user]);
+
+  useEffect(() => {
+    function handleOutside(e) {
+      if (fieldsRef.current && !fieldsRef.current.contains(e.target)) {
+        setFieldsOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  function toggleSpecialtyField(fieldName) {
+    setPreferredFields((prev) =>
+      prev.includes(fieldName)
+        ? prev.filter((item) => item !== fieldName)
+        : [...prev, fieldName]
+    );
+  }
 
   function handleFileChange(event) {
     const file = event.target.files?.[0];
@@ -47,7 +86,18 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
         const sx = (img.width - minSide) / 2;
         const sy = (img.height - minSide) / 2;
         ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-        setAvatarUrl(canvas.toDataURL('image/jpeg', 0.82));
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+        setAvatarUrl(dataUrl);
+        onSaveProfile({
+          name,
+          avatarUrl: dataUrl,
+          accountType,
+          companyName: accountType === 'company' ? companyName : '',
+          industry,
+          location,
+          defaultCurrency,
+          bio,
+        });
       };
       if (typeof reader.result === 'string') {
         img.src = reader.result;
@@ -67,8 +117,12 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
         companyName: accountType === 'company' ? companyName : '',
         industry,
         location,
+        defaultCurrency,
         bio,
       });
+      if (onSavePreferredFields) {
+        await onSavePreferredFields(preferredFields);
+      }
     } finally {
       setSaving(false);
     }
@@ -88,7 +142,7 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
     { label: 'Upload profile photo', ok: Boolean(avatarUrl) },
     { label: 'Set location', ok: Boolean(location.trim()) },
     { label: 'Write a short bio', ok: Boolean(bio.trim()) },
-    { label: 'Select specialty fields', ok: (user?.preferredFields || []).length > 0 },
+    { label: 'Select specialty fields', ok: preferredFields.length > 0 },
   ];
   const completionPct = Math.round(
     (completionChecks.filter((c) => c.ok).length / completionChecks.length) * 100
@@ -226,10 +280,72 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
             <AnimatedSelect
               id="prof-industry"
               value={industry}
-              onChange={setIndustry}
+              onChange={handleIndustryChange}
               options={INDUSTRIES.map((i) => ({ value: i, label: i }))}
             />
           </div>
+
+          <div className="field c-select" ref={fieldsRef}>
+            <label htmlFor="prof-specialty-fields">Specialty fields</label>
+            <button
+              id="prof-specialty-fields"
+              type="button"
+              className="c-select-trigger"
+              aria-expanded={fieldsOpen}
+              onClick={() => setFieldsOpen((prev) => !prev)}
+            >
+              <span
+                style={{
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                  color: preferredFields.length ? 'var(--ink)' : 'var(--muted)',
+                }}
+              >
+                {preferredFields.length > 0
+                  ? preferredFields.join(', ')
+                  : 'Select specialty fields...'}
+              </span>
+              <span aria-hidden="true" style={{ fontSize: '0.75rem', opacity: 0.7 }}>
+                {fieldsOpen ? '▲' : '▼'}
+              </span>
+            </button>
+            {fieldsOpen && (
+              <ul className="c-select-menu" data-lenis-prevent role="listbox" aria-multiselectable="true">
+                {availableSpecialtyFields.map((fieldName) => {
+                  const selected = preferredFields.includes(fieldName);
+                  return (
+                    <li key={fieldName} role="option" aria-selected={selected}>
+                      <button
+                        type="button"
+                        className={`c-select-option ${selected ? 'selected' : ''}`}
+                        onClick={() => toggleSpecialtyField(fieldName)}
+                      >
+                        <span>{fieldName}</span>
+                        {selected && <span aria-hidden="true">✓</span>}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </div>
+
+        <div className="field">
+          <label htmlFor="prof-currency">Default currency</label>
+          <AnimatedSelect
+            id="prof-currency"
+            value={defaultCurrency}
+            onChange={setDefaultCurrency}
+            options={[
+              { value: '', label: 'Per-project (ask each time)' },
+              ...CURRENCIES.map((c) => ({ value: c.code, label: c.label })),
+            ]}
+          />
+          <p className="muted" style={{ fontSize: '0.78rem', margin: '0.3rem 0 0' }}>
+            Once set, every project and amount across your workspace uses this currency.
+          </p>
         </div>
 
         <div className="field">
@@ -260,7 +376,7 @@ function ProfileSection({ user, projects = [], onSaveProfile }) {
             avatarUrl={avatarUrl}
             projectsCount={projects.length}
             completedCount={completedCount}
-            skills={user?.preferredFields || []}
+            skills={preferredFields}
             strikes={user?.strikes || 0}
             storageKey={`br_ticket_client_${user?.id || 'me'}`}
           />

@@ -25,6 +25,7 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
     const t1 = setTimeout(() => setPhase('meet'), 180);
     const t2 = setTimeout(() => setPhase('settle'), 1650);
     const t3 = setTimeout(() => setPhase('expanded'), 2700);
+    const t4 = setTimeout(() => dismiss(), 3450);
 
     let dismissed = false;
     function dismiss() {
@@ -61,6 +62,7 @@ export function BrandLogo({ variant = 'inline', onDone, collapsed = false }) {
       clearTimeout(t1);
       clearTimeout(t2);
       clearTimeout(t3);
+      clearTimeout(t4);
       window.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('wheel', handleWheel);
       window.removeEventListener('touchmove', handleTouchMove);

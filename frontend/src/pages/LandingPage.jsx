@@ -584,15 +584,6 @@ function LandingPage() {
               <span>Scroll to animate workflow cards</span>
             </button>
           </motion.div>
-
-          <motion.div
-            className="br-linear-caption"
-            style={{ opacity: linearCaptionOpacity, y: linearCaptionY, bottom: 18 }}
-          >
-            <span className="br-linear-caption-text">
-              LINEAR PIPELINE · 01 → 06 · KEEP SCROLLING TO INSPECT LIVE
-            </span>
-          </motion.div>
         </div>
       </section>
 

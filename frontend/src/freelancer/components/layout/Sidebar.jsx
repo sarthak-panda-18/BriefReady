@@ -6,12 +6,12 @@ import { useFreelancerAuth } from '../../context/FreelancerAuthContext.jsx';
 export const NAV_ITEMS = [
   { to: '/freelancer', label: 'Dashboard', icon: 'layoutDashboard', end: true },
   { to: '/freelancer/discover', label: 'Discover Projects', icon: 'compass' },
-  { to: '/freelancer/client-requests', label: 'Client Requests', icon: 'messageSquare' },
+  { to: '/freelancer/client-requests', label: 'Client Requests', icon: 'activity' },
   { to: '/freelancer/my-projects', label: 'My Projects', icon: 'briefcase' },
+  { to: '/freelancer/past-projects', label: 'Past Projects', icon: 'checkCircle' },
   { to: '/freelancer/ai-assistant', label: 'AI Assistant', icon: 'sparkles' },
   { to: '/freelancer/reviews', label: 'Reviews', icon: 'star' },
   { to: '/freelancer/profile', label: 'My Profile', icon: 'user' },
-  { to: '/freelancer/settings', label: 'Settings', icon: 'settings' },
 ];
 
 export default function Sidebar({ desktopOpen = true, isOpen, onClose }) {
@@ -26,11 +26,11 @@ export default function Sidebar({ desktopOpen = true, isOpen, onClose }) {
       .then((r) => (r.ok ? r.json() : { requests: [] }))
       .then((data) => {
         if (cancelled) return;
-        const list = (data.requests || []).slice(0, 4).map((req) => ({
+        const list = (data.requests || []).map((req) => ({
           id: req.id,
           name: req.client?.name || 'Client',
           subtitle: req.title,
-          unread: (req.messages || []).length > 0 ? (req.messages || []).filter((m) => m.sender === 'client').length : 0,
+          unread: (req.messages || []).filter((m) => m.sender === 'client').length,
         }));
         setRecentMessages(list);
       })

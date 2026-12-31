@@ -82,7 +82,7 @@ function RegisterPage() {
             <BrandLogo variant="inline" />
           </div>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" autoComplete="off" onSubmit={handleSubmit}>
             <div className="auth-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
                 <h1>Create account</h1>
@@ -130,7 +130,7 @@ function RegisterPage() {
               <input
                 id="register-name"
                 type="text"
-                autoComplete="name"
+                autoComplete="off"
                 placeholder="Alex Morgan"
                 required
                 value={name}
@@ -143,7 +143,7 @@ function RegisterPage() {
               <input
                 id="register-email"
                 type="email"
-                autoComplete="email"
+                autoComplete="off"
                 placeholder="you@studio.com"
                 required
                 value={email}

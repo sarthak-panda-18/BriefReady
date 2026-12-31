@@ -8,9 +8,11 @@ function WorkspaceSection({
   loading,
   onGoCreate,
   onRefreshProject,
+  onOpenCommunication,
   showToast,
 }) {
   const [selectedId, setSelectedId] = useState(null);
+  const [projectView, setProjectView] = useState('current');
   const [subTab, setSubTab] = useState('brief');
   const [briefView, setBriefView] = useState('approved');
 
@@ -19,10 +21,6 @@ function WorkspaceSection({
   const [fileName, setFileName] = useState('');
   const [fileUrl, setFileUrl] = useState('');
   const [fileKind, setFileKind] = useState('attachment');
-
-  // Negotiation
-  const [msgText, setMsgText] = useState('');
-  const [offerAmt, setOfferAmt] = useState('');
 
   // Review
   const [rating, setRating] = useState(5);
@@ -33,8 +31,13 @@ function WorkspaceSection({
   const [scopeResult, setScopeResult] = useState(null);
   const [checkingScope, setCheckingScope] = useState(false);
 
+  const visibleProjects =
+    projectView === 'completed'
+      ? projects.filter((p) => p.status === 'completed')
+      : projects.filter((p) => p.status !== 'completed' && p.status !== 'cancelled');
+
   const active =
-    projects.find((p) => p.id === selectedId) || projects[0] || null;
+    visibleProjects.find((p) => p.id === selectedId) || visibleProjects[0] || null;
 
   async function apiCall(path, method, body, successMsg) {
     const res = await fetch(path, {
@@ -99,24 +102,6 @@ function WorkspaceSection({
     if (ok) {
       setFileName('');
       setFileUrl('');
-    }
-  }
-
-  async function handleSendMessage(e) {
-    e.preventDefault();
-    if (!msgText.trim()) return;
-    const parsedOffer = offerAmt.trim() ? Number(offerAmt) : undefined;
-    const ok = await apiCall(
-      `/api/client-projects/${active.id}/messages`,
-      'POST',
-      { text: msgText.trim(), offerAmount: parsedOffer },
-      parsedOffer !== undefined
-        ? `Offer updated to ${formatMoney(parsedOffer, active.currency)}.`
-        : 'Message sent.'
-    );
-    if (ok) {
-      setMsgText('');
-      setOfferAmt('');
     }
   }
 
@@ -186,9 +171,9 @@ function WorkspaceSection({
     );
   }
 
-  const doneCount = active.deliverables.filter((d) => d.status === 'done').length;
+  const doneCount = active ? active.deliverables.filter((d) => d.status === 'done').length : 0;
   const delivPct =
-    active.deliverables.length > 0
+    active && active.deliverables.length > 0
       ? Math.round((doneCount / active.deliverables.length) * 100)
       : 0;
 
@@ -204,30 +189,55 @@ function WorkspaceSection({
         </button>
       </div>
 
+      <div className="filter-chips status-chips">
+        <button
+          type="button"
+          className={`chip ${projectView === 'current' ? 'active' : ''}`}
+          onClick={() => setProjectView('current')}
+        >
+          Current ({projects.filter((p) => p.status !== 'completed' && p.status !== 'cancelled').length})
+        </button>
+        <button
+          type="button"
+          className={`chip ${projectView === 'completed' ? 'active' : ''}`}
+          onClick={() => setProjectView('completed')}
+        >
+          Past Completed ({projects.filter((p) => p.status === 'completed').length})
+        </button>
+      </div>
+
       <div className="tracking-layout">
         <aside className="request-list">
-          {projects.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`request-item ${active?.id === p.id ? 'active' : ''}`}
-              onClick={() => {
-                setSelectedId(p.id);
-                setScopeResult(null);
-              }}
-            >
-              <div className="req-item-top">
-                <strong>{p.title}</strong>
-                <span className={`badge badge-status-${p.status}`}>
-                  {p.status.replace('_', ' ')}
-                </span>
-              </div>
-              <p className="muted req-sub">
-                v{p.activeVersion || 0} · {formatMoney(p.budget, p.currency)}
-                {p.deadline ? ` · ${p.deadline}` : ''}
-              </p>
-            </button>
-          ))}
+          {visibleProjects.length === 0 ? (
+            <p className="thread-empty muted">
+              {projectView === 'completed'
+                ? 'No completed past projects yet.'
+                : 'No current projects.'}
+            </p>
+          ) : (
+            visibleProjects.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`request-item ${active?.id === p.id ? 'active' : ''}`}
+                onClick={() => {
+                  setSelectedId(p.id);
+                  setScopeResult(null);
+                }}
+              >
+                <div className="req-item-top">
+                  <strong>{p.title}</strong>
+                  <span className={`badge badge-status-${p.status}`}>
+                    {p.status.replace('_', ' ')}
+                  </span>
+                </div>
+                <p className="muted req-sub">
+                  v{p.activeVersion || 0} · {formatMoney(p.budget, p.currency)}
+                  {p.deadline ? ` · ${p.deadline}` : ''}
+                </p>
+              </button>
+            ))
+          )}
         </aside>
 
         {active && (
@@ -542,39 +552,19 @@ function WorkspaceSection({
                   )}
                 </div>
 
-                <h4 className="ws-h4">Negotiation history</h4>
-                <ul className="thread-list">
-                  {active.negotiationHistory.map((m) => (
-                    <li key={m.id} className={`thread-msg msg-${m.sender}`}>
-                      <div className="msg-meta">
-                        <strong>{m.sender === 'client' ? 'You' : m.sender === 'system' ? 'System' : 'Freelancer'}</strong>
-                        {typeof m.offerAmount === 'number' && (
-                          <span className="offer-pill">{formatMoney(m.offerAmount, active.currency)}</span>
-                        )}
-                      </div>
-                      <p>{m.text}</p>
-                    </li>
-                  ))}
-                </ul>
-                <form className="thread-form" onSubmit={handleSendMessage}>
-                  <div className="thread-inputs">
-                    <input
-                      type="text"
-                      placeholder="Send message or counter-offer..."
-                      value={msgText}
-                      onChange={(e) => setMsgText(e.target.value)}
-                    />
-                    <input
-                      className="offer-input"
-                      type="number"
-                      min="0"
-                      placeholder={`${getCurrencySymbol(active.currency)} Offer`}
-                      value={offerAmt}
-                      onChange={(e) => setOfferAmt(e.target.value)}
-                    />
-                  </div>
-                  <button type="submit" className="btn btn-primary btn-sm">Send</button>
-                </form>
+                <h4 className="ws-h4">Communication</h4>
+                <p className="thread-empty muted" style={{ marginBottom: '0.75rem' }}>
+                  Messaging is only available in <strong>Tracking → Communication</strong>.
+                </p>
+                {onOpenCommunication && (
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm"
+                    onClick={onOpenCommunication}
+                  >
+                    Go to Tracking
+                  </button>
+                )}
               </div>
             )}
 

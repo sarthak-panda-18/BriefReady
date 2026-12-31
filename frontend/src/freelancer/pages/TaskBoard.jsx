@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatedSelect } from '../../components/ui/AnimatedSelect.jsx';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Icon from '../components/common/Icons.jsx';
 import ProfileToast from '../components/profile/ProfileToast.jsx';
@@ -293,45 +294,50 @@ export default function TaskBoard() {
       {/* Filters */}
       {workspaces.length > 0 && (
         <section className="flex flex-wrap items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-xs">
-          <select
-            value={selectedWorkspaceId}
-            onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-            aria-label="Filter by project"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
-          >
-            <option value="">All Projects ({workspaces.length})</option>
-            {workspaces.map((ws) => (
-              <option key={ws._id} value={ws._id}>
-                {ws.projectId?.title || 'Project'}
-              </option>
-            ))}
-          </select>
+          <div className="w-48">
+            <AnimatedSelect
+              value={selectedWorkspaceId}
+              onChange={(val) => setSelectedWorkspaceId(val)}
+              label="Filter by project"
+              options={[
+                { value: '', label: `All Projects (${workspaces.length})` },
+                ...workspaces.map((ws) => ({
+                  value: ws._id,
+                  label: ws.projectId?.title || 'Project',
+                })),
+              ]}
+            />
+          </div>
 
-          <select
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            aria-label="Filter by priority"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
-          >
-            <option value="">All Priorities</option>
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-            <option value="URGENT">Urgent</option>
-          </select>
+          <div className="w-40">
+            <AnimatedSelect
+              value={priorityFilter}
+              onChange={(val) => setPriorityFilter(val)}
+              label="Filter by priority"
+              options={[
+                { value: '', label: 'All Priorities' },
+                { value: 'LOW', label: 'Low' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'HIGH', label: 'High' },
+                { value: 'URGENT', label: 'Urgent' },
+              ]}
+            />
+          </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            aria-label="Filter by status"
-            className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-700"
-          >
-            <option value="">All Statuses</option>
-            <option value="TODO">To Do</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="IN_REVIEW">In Review</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
+          <div className="w-40">
+            <AnimatedSelect
+              value={statusFilter}
+              onChange={(val) => setStatusFilter(val)}
+              label="Filter by status"
+              options={[
+                { value: '', label: 'All Statuses' },
+                { value: 'TODO', label: 'To Do' },
+                { value: 'IN_PROGRESS', label: 'In Progress' },
+                { value: 'IN_REVIEW', label: 'In Review' },
+                { value: 'COMPLETED', label: 'Completed' },
+              ]}
+            />
+          </div>
 
           <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-medium text-slate-700">
             <input
@@ -531,18 +537,20 @@ export default function TaskBoard() {
                             </span>
                           </div>
 
-                          <select
-                            value={task.status}
-                            disabled={isBusy}
-                            onChange={(e) => handleMoveStatus(task._id, e.target.value)}
-                            aria-label={`Change status for ${task.title}`}
-                            className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[11px] font-medium text-slate-700"
-                          >
-                            <option value="TODO">TO DO</option>
-                            <option value="IN_PROGRESS">IN PROGRESS</option>
-                            <option value="IN_REVIEW">IN REVIEW</option>
-                            <option value="COMPLETED">DONE</option>
-                          </select>
+                          <div className="mt-3">
+                            <AnimatedSelect
+                              value={task.status}
+                              disabled={isBusy}
+                              onChange={(val) => handleMoveStatus(task._id, val)}
+                              label={`Change status for ${task.title}`}
+                              options={[
+                                { value: 'TODO', label: 'TO DO' },
+                                { value: 'IN_PROGRESS', label: 'IN PROGRESS' },
+                                { value: 'IN_REVIEW', label: 'IN REVIEW' },
+                                { value: 'COMPLETED', label: 'DONE' },
+                              ]}
+                            />
+                          </div>
                         </article>
                       );
                     })
@@ -558,17 +566,16 @@ export default function TaskBoard() {
       {taskFormOpen && !editingTask && workspaces.length > 1 && (
         <div className="fixed bottom-4 left-1/2 z-[60] flex -translate-x-1/2 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs shadow-lg">
           <span className="font-medium text-slate-600">Target Project:</span>
-          <select
-            value={newTaskWorkspaceId}
-            onChange={(e) => setNewTaskWorkspaceId(e.target.value)}
-            className="rounded-md border border-slate-200 px-2 py-1 text-xs"
-          >
-            {workspaces.map((ws) => (
-              <option key={ws._id} value={ws._id}>
-                {ws.projectId?.title || 'Project'}
-              </option>
-            ))}
-          </select>
+          <div className="w-48">
+            <AnimatedSelect
+              value={newTaskWorkspaceId}
+              onChange={(val) => setNewTaskWorkspaceId(val)}
+              options={workspaces.map((ws) => ({
+                value: ws._id,
+                label: ws.projectId?.title || 'Project',
+              }))}
+            />
+          </div>
         </div>
       )}
 

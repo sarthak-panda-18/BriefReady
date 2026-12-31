@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { AnimatedSelect } from '../../components/ui/AnimatedSelect.jsx';
 import PageHeader from '../components/common/PageHeader.jsx';
 import ProfileToast from '../components/profile/ProfileToast.jsx';
 import AiChatTab from '../components/ai/AiChatTab.jsx';
@@ -158,7 +159,7 @@ export default function AIAssistant() {
     <div className="space-y-6">
       <PageHeader
         title="AI Assistant"
-        description="Groq-powered AI assistant for brief analysis, planning, proposals, and risk monitoring."
+        description="Your AI helper for briefs, planning, and proposals."
       />
 
       {notConfigured && (
@@ -206,41 +207,36 @@ export default function AIAssistant() {
               Context
             </p>
             <div>
-              <label htmlFor="aiProjectSelect" className="block text-[11px] font-medium text-slate-600">
-                Project (Brief & Proposal)
+              <label htmlFor="aiProjectSelect" className="mb-1 block text-[11px] font-medium text-slate-600">
+                Project (Brief &amp; Proposal)
               </label>
-              <select
+              <AnimatedSelect
                 id="aiProjectSelect"
                 value={selectedProjectId}
-                onChange={(e) => setSelectedProjectId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800"
-              >
-                <option value="">None selected</option>
-                {projects.map((p) => (
-                  <option key={p._id} value={p._id}>
-                    {p.title}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedProjectId(val)}
+                options={[
+                  { value: '', label: 'None selected' },
+                  ...projects.map((p) => ({ value: p._id, label: p.title })),
+                ]}
+              />
             </div>
 
             <div>
-              <label htmlFor="aiWorkspaceSelect" className="block text-[11px] font-medium text-slate-600">
+              <label htmlFor="aiWorkspaceSelect" className="mb-1 block text-[11px] font-medium text-slate-600">
                 Active Workspace
               </label>
-              <select
+              <AnimatedSelect
                 id="aiWorkspaceSelect"
                 value={selectedWorkspaceId}
-                onChange={(e) => setSelectedWorkspaceId(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-2 text-xs text-slate-800"
-              >
-                <option value="">None selected</option>
-                {workspaces.map((ws) => (
-                  <option key={ws._id} value={ws._id}>
-                    {ws.projectId?.title || 'Workspace'}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setSelectedWorkspaceId(val)}
+                options={[
+                  { value: '', label: 'None selected' },
+                  ...workspaces.map((ws) => ({
+                    value: ws._id,
+                    label: ws.projectId?.title || 'Workspace',
+                  })),
+                ]}
+              />
             </div>
           </div>
         </aside>

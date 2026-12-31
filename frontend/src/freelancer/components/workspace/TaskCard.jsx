@@ -1,4 +1,5 @@
 import Icon from '../common/Icons.jsx';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 
 const PRIORITY_STYLES = {
   LOW: 'bg-slate-100 text-slate-600',
@@ -83,19 +84,18 @@ export default function TaskCard({
         )}
       </div>
 
-      <select
-        value={task.status}
-        disabled={isBusy}
-        onChange={(e) => onMoveStatus(task._id, e.target.value)}
-        aria-label={`Change status for ${task.title}`}
-        className="mt-3 w-full rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] font-medium text-slate-700 focus:border-indigo-400 focus:outline-none"
-      >
-        {COLUMNS.map((status) => (
-          <option key={status} value={status}>
-            {status.replaceAll('_', ' ')}
-          </option>
-        ))}
-      </select>
+      <div className="mt-3">
+        <AnimatedSelect
+          value={task.status}
+          disabled={isBusy}
+          onChange={(val) => onMoveStatus(task._id, val)}
+          label={`Change status for ${task.title}`}
+          options={COLUMNS.map((status) => ({
+            value: status,
+            label: status.replaceAll('_', ' '),
+          }))}
+        />
+      </div>
     </article>
   );
 }

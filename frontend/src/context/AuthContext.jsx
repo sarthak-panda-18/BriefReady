@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState } from 'react';
+import { setDefaultCurrency } from '../constants/catalog.js';
 
 const AuthContext = createContext(null);
 
@@ -9,6 +10,10 @@ export function getHomePathForRole(role) {
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setDefaultCurrency(user?.defaultCurrency || '');
+  }, [user?.defaultCurrency]);
 
   useEffect(() => {
     let cancelled = false;

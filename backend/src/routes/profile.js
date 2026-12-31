@@ -18,6 +18,7 @@ const updateProfileSchema = z
     industry: z.string().trim().max(80).optional(),
     location: z.string().trim().max(100).optional(),
     bio: z.string().trim().max(400).optional(),
+    defaultCurrency: z.string().trim().max(8).optional(),
   })
   .strict();
 
@@ -33,6 +34,7 @@ function formatUser(user) {
     location: user.location || '',
     bio: user.bio || '',
     preferredFields: user.preferredFields || [],
+    defaultCurrency: user.defaultCurrency || '',
     strikes: user.strikes || 0,
     banned: Boolean(user.banned),
     strikeHistory: (user.strikeHistory || []).map((e) => ({

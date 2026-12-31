@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CATEGORY_CATALOG, CURRENCIES } from '../../constants/catalog.js';
+import { CATEGORY_CATALOG, CURRENCIES, getDefaultCurrency } from '../../constants/catalog.js';
 import { CheckIcon, PlusIcon } from '../Icons.jsx';
 import { AnimatedSelect } from '../ui/AnimatedSelect.jsx';
 import DeadlinePicker from '../ui/DeadlinePicker.jsx';
@@ -16,7 +16,8 @@ function CreateProjectSection({ onCreateAndApprove }) {
   const [skills, setSkills] = useState([]);
   const [customSkill, setCustomSkill] = useState('');
   const [budget, setBudget] = useState('1000');
-  const [currency, setCurrency] = useState('USD');
+  const lockedCurrency = getDefaultCurrency();
+  const [currency, setCurrency] = useState(lockedCurrency || 'USD');
   const [deadline, setDeadline] = useState('');
   const [summary, setSummary] = useState('');
   const [goals, setGoals] = useState('');
@@ -124,7 +125,7 @@ function CreateProjectSection({ onCreateAndApprove }) {
           subcategories,
           skills,
           budget: Number(budget) || 0,
-          currency,
+          currency: lockedCurrency || currency,
           deadline,
           brief: { summary, goals, constraints, openQuestions },
           deliverables,
@@ -290,17 +291,19 @@ function CreateProjectSection({ onCreateAndApprove }) {
               </div>
 
               <div className="br-budget-pair">
+                {!lockedCurrency && (
+                  <div className="field">
+                    <label htmlFor="cp-currency">Currency</label>
+                    <AnimatedSelect
+                      id="cp-currency"
+                      value={currency}
+                      onChange={setCurrency}
+                      options={CURRENCIES.map((c) => ({ value: c.code, label: c.label }))}
+                    />
+                  </div>
+                )}
                 <div className="field">
-                  <label htmlFor="cp-currency">Currency</label>
-                  <AnimatedSelect
-                    id="cp-currency"
-                    value={currency}
-                    onChange={setCurrency}
-                    options={CURRENCIES.map((c) => ({ value: c.code, label: c.label }))}
-                  />
-                </div>
-                <div className="field">
-                  <label htmlFor="cp-budget">Budget ({currency})</label>
+                  <label htmlFor="cp-budget">Budget ({lockedCurrency || currency})</label>
                   <input
                     id="cp-budget"
                     type="number"

@@ -227,12 +227,20 @@ export default function NegotiationDetails() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <NegotiationChat
-            messages={messages}
-            disabled={messagingClosed}
-            isSending={isSending}
-            onSend={handleSendMessage}
-          />
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">Communication</h3>
+              <p className="mt-0.5 text-xs text-slate-500">
+                Direct messaging with the client is only available in Client Requests → Communication.
+              </p>
+            </div>
+            <Link
+              to="/freelancer/client-requests"
+              className="rounded-lg bg-indigo-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-indigo-700"
+            >
+              Open Communication
+            </Link>
+          </div>
 
           <BudgetNegotiation
             offers={data?.offers || []}

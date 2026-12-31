@@ -1,4 +1,5 @@
 import { EXPERIENCE_LEVELS } from '../../data/profileConstants.js';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 
 const INPUT_CLASS =
   'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 disabled:text-slate-600';
@@ -47,22 +48,16 @@ export default function ProfessionalDetailsSection({ data, isEditing, errors, on
         </div>
 
         <div>
-          <label htmlFor="experienceLevel" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="experienceLevel" className="mb-1.5 block text-xs font-medium text-slate-700">
             Experience Level
           </label>
-          <select
+          <AnimatedSelect
             id="experienceLevel"
             value={data.experienceLevel}
             disabled={!isEditing}
-            onChange={(e) => handleField('experienceLevel', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            {EXPERIENCE_LEVELS.map((level) => (
-              <option key={level} value={level}>
-                {level}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => handleField('experienceLevel', val)}
+            options={EXPERIENCE_LEVELS.map((l) => ({ value: l, label: l }))}
+          />
         </div>
 
         <div>

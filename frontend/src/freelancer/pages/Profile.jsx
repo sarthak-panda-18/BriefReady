@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { setDefaultCurrency as applyGlobalCurrency } from '../../constants/catalog.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import ProfileHeader from '../components/profile/ProfileHeader.jsx';
 import ProfileCompletionCard from '../components/profile/ProfileCompletionCard.jsx';
@@ -72,6 +73,7 @@ export default function Profile() {
 
   const [savedProfile, setSavedProfile] = useState(null);
   const [formState, setFormState] = useState(createEmptyProfileForm());
+  const [defaultCurrency, setDefaultCurrency] = useState(user?.defaultCurrency || '');
   const [isEditing, setIsEditing] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -94,10 +96,17 @@ export default function Profile() {
         const fetched = res?.data?.profile || null;
         setMode(res?.data?.mode || 'single-profile-dev');
         setSavedProfile(fetched);
-        setFormState(profileToFormState(fetched));
+        const initial = profileToFormState(fetched);
+        if (!initial.personalInfo.fullName && user?.name) {
+          initial.personalInfo.fullName = user.name;
+        }
+        if (!initial.personalInfo.email && user?.email) {
+          initial.personalInfo.email = user.email;
+        }
+        setFormState(initial);
         setRatingSummary(ratingRes?.data || null);
-        // Automatically open edit mode when no profile exists yet so the user can create one
-        setIsEditing(!fetched);
+        // Keep profile editable by default so all fields and dropdowns are immediately accessible (like Client Profile)
+        setIsEditing(true);
       })
       .catch((err) => {
         if (err.name !== 'AbortError') {
@@ -112,7 +121,7 @@ export default function Profile() {
       });
 
     return () => controller.abort();
-  }, [getAccessToken]);
+  }, [getAccessToken, user?.name, user?.email]);
 
   const liveCompletion = useMemo(
     () => calculateProfileCompletion(isEditing ? formState : savedProfile || formState),
@@ -160,9 +169,10 @@ export default function Profile() {
           profilePicture: newUrl,
         },
       }));
+      window.dispatchEvent(new CustomEvent('br-avatar-updated', { detail: newUrl }));
       setToast({
         type: 'success',
-        message: 'Profile photo uploaded and saved.',
+        message: 'Profile photo updated.',
       });
     } catch (err) {
       setToast({
@@ -199,11 +209,23 @@ export default function Profile() {
       setSavedProfile(persisted);
       setFormState(profileToFormState(persisted));
       setIsEditing(false);
+      await fetch('/api/profile', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
+        body: JSON.stringify({ defaultCurrency }),
+      }).catch(() => {});
+      applyGlobalCurrency(defaultCurrency);
+      window.dispatchEvent(
+        new CustomEvent('br-avatar-updated', {
+          detail: persisted?.personalInfo?.profilePicture || '',
+        })
+      );
       setToast({
         type: 'success',
         message: savedProfile
-          ? 'Profile updated and saved to MongoDB.'
-          : 'Freelancer profile created and saved to MongoDB.',
+          ? 'Profile updated.'
+          : 'Freelancer profile created.',
       });
     } catch (err) {
       setToast({
@@ -255,7 +277,7 @@ export default function Profile() {
           <ProfileStatsSidebar
             role="freelancer"
             completionPercent={liveCompletion?.percentage ?? 0}
-            missingItems={liveCompletion?.missingFields || []}
+            missingItems={liveCompletion?.remainingSections || []}
             strikes={user?.strikes || 0}
             stats={[
               { label: 'Portfolio works', value: formState.portfolio.length },
@@ -287,6 +309,8 @@ export default function Profile() {
       <div className="br-prof-bento-grid">
         <PersonalInfoSection
           data={formState.personalInfo}
+          defaultCurrency={defaultCurrency}
+          onCurrencyChange={setDefaultCurrency}
           isEditing={isEditing}
           isUploadingAvatar={isUploadingAvatar}
           errors={errors}

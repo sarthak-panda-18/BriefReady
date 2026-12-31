@@ -52,6 +52,9 @@ Desktop.ini
 *.temp
 .cache/
 
+# Uploaded files
+backend/src/freelancer/uploads/
+
 # Internal docs
 PROJECT_RULES.md
 

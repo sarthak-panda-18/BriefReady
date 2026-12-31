@@ -24,7 +24,7 @@ const BCRYPT_ROUNDS = 10;
 
 const preferencesSchema = z
   .object({
-    preferredFields: z.array(z.enum(CLIENT_FIELDS)).max(CLIENT_FIELDS.length),
+    preferredFields: z.array(z.string().trim().min(1).max(60)).max(20),
   })
   .strict();
 
@@ -52,6 +52,7 @@ function formatUser(user) {
     location: user.location || '',
     bio: user.bio || '',
     preferredFields: user.preferredFields || [],
+    defaultCurrency: user.defaultCurrency || '',
     strikes: user.strikes || 0,
     banned: Boolean(user.banned),
     strikeHistory: (user.strikeHistory || []).map((entry) => ({

@@ -1,9 +1,10 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import Lenis from 'lenis';
 import { AuthProvider, getHomePathForRole, useAuth } from './context/AuthContext.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import BrandLogo from './components/BrandLogo.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
@@ -34,10 +35,14 @@ function HomeRoute() {
 function AnimatedRoutes({ onReplayIntro }) {
   const location = useLocation();
 
+  const routeKey = location.pathname.startsWith('/freelancer')
+    ? '/freelancer'
+    : location.pathname;
+
   return (
     <AnimatePresence mode="wait">
       <motion.div
-        key={location.pathname}
+        key={routeKey}
         className="route-transition-wrap"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -74,6 +79,13 @@ function AnimatedRoutes({ onReplayIntro }) {
 }
 
 function App() {
+  const [showIntro, setShowIntro] = useState(true);
+  const handleIntroDone = useCallback(() => setShowIntro(false), []);
+  const handleReplayIntro = useCallback(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setShowIntro(true);
+  }, []);
+
   useEffect(() => {
     const lenis = new Lenis({
       autoRaf: true,
@@ -88,9 +100,14 @@ function App() {
 
   return (
     <AuthProvider>
+      <AnimatePresence>
+        {showIntro && (
+          <BrandLogo key="br-intro" variant="intro" onDone={handleIntroDone} />
+        )}
+      </AnimatePresence>
       <div className="app-reveal-shell">
         <BrowserRouter>
-          <AnimatedRoutes onReplayIntro={() => window.scrollTo({ top: 0, behavior: 'smooth' })} />
+          <AnimatedRoutes onReplayIntro={handleReplayIntro} />
         </BrowserRouter>
       </div>
     </AuthProvider>

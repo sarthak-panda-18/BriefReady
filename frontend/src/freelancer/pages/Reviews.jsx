@@ -65,7 +65,7 @@ export default function Reviews() {
       await submitReview(payload, { token });
       setToast({
         type: 'success',
-        message: 'Review submitted successfully and saved to MongoDB.',
+        message: 'Review submitted.',
       });
       await loadData();
       return true;

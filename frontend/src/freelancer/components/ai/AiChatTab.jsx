@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import AiPromptComposer from '../../../components/ui/AiPromptComposer.jsx';
 import GeneratingOrb from '../../../components/ui/GeneratingOrb.jsx';
 
@@ -111,6 +111,13 @@ export default function AiChatTab({
   onClear,
 }) {
   const [input, setInput] = useState('');
+  const scrollRef = useRef(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages.length, isLoading]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -142,7 +149,11 @@ export default function AiChatTab({
         )}
       </div>
 
-      <div className="max-h-[420px] min-h-[260px] flex-1 space-y-4 overflow-y-auto p-5">
+      <div
+        ref={scrollRef}
+        data-lenis-prevent
+        className="max-h-[420px] min-h-[260px] flex-1 space-y-4 overflow-y-auto overscroll-contain p-5"
+      >
         {messages.length === 0 ? (
           <div className="space-y-4 py-6 text-center">
             <div>

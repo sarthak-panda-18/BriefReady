@@ -1,4 +1,5 @@
 import { AVAILABILITY_STATUSES, WORK_PREFERENCES } from '../../data/profileConstants.js';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 
 const INPUT_CLASS =
   'mt-1.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100 disabled:bg-slate-50 disabled:text-slate-600';
@@ -17,41 +18,29 @@ export default function AvailabilitySection({ data, isEditing, errors, onChange 
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="availabilityStatus" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="availabilityStatus" className="mb-1.5 block text-xs font-medium text-slate-700">
             Availability Status
           </label>
-          <select
+          <AnimatedSelect
             id="availabilityStatus"
             value={data.status}
             disabled={!isEditing}
-            onChange={(e) => handleField('status', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            {AVAILABILITY_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {status}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => handleField('status', val)}
+            options={AVAILABILITY_STATUSES.map((s) => ({ value: s, label: s }))}
+          />
         </div>
 
         <div>
-          <label htmlFor="workPreference" className="block text-xs font-medium text-slate-700">
+          <label htmlFor="workPreference" className="mb-1.5 block text-xs font-medium text-slate-700">
             Work Preference
           </label>
-          <select
+          <AnimatedSelect
             id="workPreference"
             value={data.workPreference}
             disabled={!isEditing}
-            onChange={(e) => handleField('workPreference', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            {WORK_PREFERENCES.map((pref) => (
-              <option key={pref} value={pref}>
-                {pref}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => handleField('workPreference', val)}
+            options={WORK_PREFERENCES.map((p) => ({ value: p, label: p }))}
+          />
         </div>
 
         <div>

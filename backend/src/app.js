@@ -10,6 +10,7 @@ import requestsRouter from './routes/requests.js';
 import profileRouter from './routes/profile.js';
 import clientProjectsRouter from './routes/clientProjects.js';
 import trustRouter from './routes/trust.js';
+import transcribeRouter from './routes/transcribe.js';
 import freelancerModuleRouter from './freelancer/routes/index.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -43,6 +44,7 @@ const corsOptions = {
 
 app.use(cors(corsOptions));
 app.use(cookieParser());
+app.use('/api/transcribe', transcribeRouter);
 app.use('/api/profile', express.json({ limit: '1mb' }), profileRouter);
 app.use(express.json({ limit: '100kb' }));
 

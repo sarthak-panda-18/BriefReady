@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatedSelect } from '../../components/ui/AnimatedSelect.jsx';
+import { CURRENCIES as CATALOG_CURRENCIES } from '../../constants/catalog.js';
 import PageHeader from '../components/common/PageHeader.jsx';
 import Icon from '../components/common/Icons.jsx';
 import ProfileToast from '../components/profile/ProfileToast.jsx';
@@ -24,7 +26,7 @@ const TIMEZONES = [
   'Australia/Sydney',
 ];
 
-const CURRENCIES = ['USD', 'INR', 'EUR', 'GBP'];
+const CURRENCIES = CATALOG_CURRENCIES.map((c) => c.code);
 
 const NOTIFICATION_OPTIONS = [
   {
@@ -161,7 +163,7 @@ export default function Settings() {
       );
       setToast({
         type: 'success',
-        message: 'Workspace settings saved to MongoDB.',
+        message: 'Settings saved.',
       });
     } catch (err) {
       setToast({ type: 'error', message: err.message || 'Failed to save settings.' });
@@ -253,43 +255,31 @@ export default function Settings() {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Default Status
                 </label>
-                <select
+                <AnimatedSelect
                   value={availability.status}
                   disabled={!hasProfile}
-                  onChange={(e) =>
-                    setAvailability((prev) => ({ ...prev, status: e.target.value }))
+                  onChange={(val) =>
+                    setAvailability((prev) => ({ ...prev, status: val }))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50"
-                >
-                  {AVAILABILITY_STATUSES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
+                  options={AVAILABILITY_STATUSES.map((s) => ({ value: s, label: s }))}
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Work Preference
                 </label>
-                <select
+                <AnimatedSelect
                   value={availability.workPreference}
                   disabled={!hasProfile}
-                  onChange={(e) =>
-                    setAvailability((prev) => ({ ...prev, workPreference: e.target.value }))
+                  onChange={(val) =>
+                    setAvailability((prev) => ({ ...prev, workPreference: val }))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50"
-                >
-                  {WORK_PREFERENCES.map((p) => (
-                    <option key={p} value={p}>
-                      {p}
-                    </option>
-                  ))}
-                </select>
+                  options={WORK_PREFERENCES.map((p) => ({ value: p, label: p }))}
+                />
               </div>
 
               <div>
@@ -342,61 +332,49 @@ export default function Settings() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div>
-                <label className="block text-xs font-medium text-slate-700">Currency</label>
-                <select
+                <label className="mb-1 block text-xs font-medium text-slate-700">Currency</label>
+                <AnimatedSelect
                   value={display.currency}
                   disabled={!hasProfile}
-                  onChange={(e) =>
-                    setDisplay((prev) => ({ ...prev, currency: e.target.value }))
+                  onChange={(val) =>
+                    setDisplay((prev) => ({ ...prev, currency: val }))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50"
-                >
-                  {CURRENCIES.map((cur) => (
-                    <option key={cur} value={cur}>
-                      {cur}
-                    </option>
-                  ))}
-                </select>
+                  options={CURRENCIES.map((cur) => ({ value: cur, label: cur }))}
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">Timezone</label>
-                <select
+                <label className="mb-1 block text-xs font-medium text-slate-700">Timezone</label>
+                <AnimatedSelect
                   value={display.timezone}
                   disabled={!hasProfile}
-                  onChange={(e) =>
-                    setDisplay((prev) => ({ ...prev, timezone: e.target.value }))
+                  onChange={(val) =>
+                    setDisplay((prev) => ({ ...prev, timezone: val }))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50"
-                >
-                  {TIMEZONES.map((tz) => (
-                    <option key={tz} value={tz}>
-                      {tz}
-                    </option>
-                  ))}
-                </select>
+                  options={TIMEZONES.map((tz) => ({ value: tz, label: tz }))}
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700">
+                <label className="mb-1 block text-xs font-medium text-slate-700">
                   Notification Refresh
                 </label>
-                <select
+                <AnimatedSelect
                   value={display.notificationPollingSeconds}
                   disabled={!hasProfile}
-                  onChange={(e) =>
+                  onChange={(val) =>
                     setDisplay((prev) => ({
                       ...prev,
-                      notificationPollingSeconds: Number(e.target.value),
+                      notificationPollingSeconds: Number(val),
                     }))
                   }
-                  className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 disabled:bg-slate-50"
-                >
-                  <option value={15}>Every 15 seconds</option>
-                  <option value={30}>Every 30 seconds</option>
-                  <option value={60}>Every 60 seconds</option>
-                  <option value={0}>Manual only</option>
-                </select>
+                  options={[
+                    { value: 15, label: 'Every 15 seconds' },
+                    { value: 30, label: 'Every 30 seconds' },
+                    { value: 60, label: 'Every 60 seconds' },
+                    { value: 0, label: 'Manual only' },
+                  ]}
+                />
               </div>
             </div>
 

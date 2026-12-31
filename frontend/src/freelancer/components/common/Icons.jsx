@@ -124,6 +124,9 @@ const ICON_PATHS = {
   messageSquare: (
     <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
   ),
+  activity: (
+    <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+  ),
   plus: <path d="M12 5v14M5 12h14" />,
   trash: (
     <>

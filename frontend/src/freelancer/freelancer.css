@@ -170,6 +170,18 @@
 :root[data-theme='dark'] .freelancer-scope [class*='border-sky-200'] {
   border-color: #0369a1 !important;
 }
+:root[data-theme='dark'] .freelancer-scope [class*='bg-emerald-50'] {
+  background-color: var(--surface) !important;
+}
+:root[data-theme='dark'] .freelancer-scope [class*='border-emerald-'] {
+  border-color: var(--success-border) !important;
+}
+:root[data-theme='dark'] .freelancer-scope [class*='bg-amber-50'] {
+  background-color: var(--warning-bg) !important;
+}
+:root[data-theme='dark'] .freelancer-scope [class*='bg-rose-50'] {
+  background-color: var(--danger-bg) !important;
+}
 :root[data-theme='dark'] .freelancer-scope [class*='bg-slate-50/'],
 :root[data-theme='dark'] .freelancer-scope [class*='bg-slate-100/'] {
   background-color: var(--surface-muted) !important;

@@ -45,7 +45,7 @@ export default function AiWorkspaceToolsTab({
       <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
         <h3 className="text-sm font-semibold text-slate-900">Scope Change Monitor</h3>
         <p className="mt-0.5 text-xs text-slate-500">
-          Compare a new client request against the locked approved agreement. AI never modifies agreements.
+          Check if a new client request goes outside the agreed scope.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input

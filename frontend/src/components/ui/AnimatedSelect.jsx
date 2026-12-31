@@ -6,11 +6,15 @@ import { CheckIcon } from '../Icons.jsx';
  * Custom animated dropdown replacing native OS <select> menus.
  * Matches Light/Dark tokens with smooth Motion spring open/close.
  */
-export function AnimatedSelect({ id, value, options, onChange, label }) {
+export function AnimatedSelect({ id, value, options, onChange, label, disabled = false }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
 
-  const selected = options.find((opt) => opt.value === value) || options[0];
+  const selected = options.find((opt) => String(opt.value) === String(value)) || options[0];
+
+  useEffect(() => {
+    if (disabled && open) setOpen(false);
+  }, [disabled, open]);
 
   useEffect(() => {
     function handleClickOutside(e) {
@@ -30,15 +34,17 @@ export function AnimatedSelect({ id, value, options, onChange, label }) {
   }, []);
 
   return (
-    <div ref={rootRef} className="c-select">
+    <div ref={rootRef} className={`c-select ${disabled ? 'is-disabled' : ''}`}>
       <button
         id={id}
         type="button"
+        disabled={disabled}
         className={`c-select-trigger ${open ? 'open' : ''}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={label}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => !disabled && setOpen((v) => !v)}
+        style={disabled ? { opacity: 0.6, cursor: 'not-allowed' } : undefined}
       >
         <span className="c-select-value">{selected?.label}</span>
         <motion.svg

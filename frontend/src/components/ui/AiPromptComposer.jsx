@@ -21,12 +21,25 @@ function formatTimer(seconds) {
   return `${mins}:${secs}`;
 }
 
+function pickSupportedMimeType() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  const candidates = [
+    'audio/webm;codecs=opus',
+    'audio/webm',
+    'audio/mp4',
+    'audio/ogg;codecs=opus',
+    'audio/ogg',
+  ];
+  for (const mime of candidates) {
+    if (MediaRecorder.isTypeSupported?.(mime)) return mime;
+  }
+  return '';
+}
+
 /**
- * Animated AI Composer combining:
- * 1) Continuously orbiting aurora glow border
- * 2) Rotating mic -> stop button with live timer & equalizer bars
- * 3) Subtle ASCII glyph stream wave while listening
- * 4) Circular send button & clean bottom metadata chips
+ * Animated AI Composer with universal cross-browser voice input:
+ * Uses MediaRecorder + Groq Whisper backend (/api/transcribe) so voice works
+ * identically in Brave, Chrome, Edge, Firefox, Safari, and Arc.
  */
 export default function AiPromptComposer({
   value,
@@ -43,11 +56,17 @@ export default function AiPromptComposer({
   footerHint,
 }) {
   const [listening, setListening] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
+  const [voiceError, setVoiceError] = useState('');
   const [elapsed, setElapsed] = useState(0);
   const [asciiLines, setAsciiLines] = useState(['', '', '', '']);
-  const recognitionRef = useRef(null);
+
+  const mediaRecorderRef = useRef(null);
+  const streamRef = useRef(null);
+  const chunksRef = useRef([]);
   const timerRef = useRef(null);
   const asciiRef = useRef(null);
+  const baseTextRef = useRef('');
 
   useEffect(() => {
     if (!listening) {
@@ -74,19 +93,55 @@ export default function AiPromptComposer({
   useEffect(() => {
     return () => {
       try {
-        recognitionRef.current?.stop();
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop();
+        }
       } catch {
         // ignore
       }
+      streamRef.current?.getTracks().forEach((t) => t.stop());
     };
   }, []);
 
-  function toggleVoice() {
-    if (disabled || isLoading) return;
+  async function transcribeBlob(blob, mimeType) {
+    setTranscribing(true);
+    setVoiceError('');
+    try {
+      const res = await fetch('/api/transcribe', {
+        method: 'POST',
+        headers: {
+          'Content-Type': mimeType || blob.type || 'audio/webm',
+        },
+        credentials: 'include',
+        body: blob,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Could not transcribe audio.');
+      }
+      const spoken = String(data.text || '').trim();
+      if (spoken) {
+        const prefix = baseTextRef.current ? `${baseTextRef.current.trim()} ` : '';
+        onChange(prefix + spoken);
+      } else {
+        setVoiceError('No speech detected. Try speaking a bit closer to the mic.');
+      }
+    } catch (err) {
+      setVoiceError(err instanceof Error ? err.message : 'Transcription failed.');
+    } finally {
+      setTranscribing(false);
+    }
+  }
+
+  async function toggleVoice() {
+    if (disabled || isLoading || transcribing) return;
+    setVoiceError('');
 
     if (listening) {
       try {
-        recognitionRef.current?.stop();
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop();
+        }
       } catch {
         // ignore
       }
@@ -94,36 +149,54 @@ export default function AiPromptComposer({
       return;
     }
 
-    const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (!SpeechRec) {
-      // Visual demo fallback when browser lacks Web Speech API
-      setListening(true);
+    if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') {
+      setVoiceError('Microphone recording is not supported in this browser.');
       return;
     }
 
     try {
-      const rec = new SpeechRec();
-      rec.continuous = true;
-      rec.interimResults = true;
-      rec.lang = 'en-US';
-      const baseText = value ? `${value.trim()} ` : '';
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      chunksRef.current = [];
+      baseTextRef.current = value || '';
 
-      rec.onresult = (event) => {
-        let transcript = '';
-        for (let i = 0; i < event.results.length; i++) {
-          transcript += event.results[i][0].transcript;
+      const mimeType = pickSupportedMimeType();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+
+      recorder.ondataavailable = (event) => {
+        if (event.data && event.data.size > 0) {
+          chunksRef.current.push(event.data);
         }
-        onChange(baseText + transcript);
       };
 
-      rec.onerror = () => setListening(false);
-      rec.onend = () => setListening(false);
+      recorder.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        streamRef.current = null;
+        const actualMime = recorder.mimeType || mimeType || 'audio/webm';
+        const blob = new Blob(chunksRef.current, { type: actualMime });
+        chunksRef.current = [];
+        if (blob.size >= 100) {
+          transcribeBlob(blob, actualMime);
+        } else {
+          setVoiceError('Recording was too short. Try again.');
+        }
+      };
 
-      recognitionRef.current = rec;
-      rec.start();
+      mediaRecorderRef.current = recorder;
+      recorder.start();
       setListening(true);
-    } catch {
-      setListening(true);
+    } catch (err) {
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError') {
+        setVoiceError('Microphone access blocked. Allow mic permission in your browser settings.');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        setVoiceError('No microphone detected on this device.');
+      } else {
+        setVoiceError('Could not access microphone.');
+      }
+      setListening(false);
     }
   }
 
@@ -138,24 +211,24 @@ export default function AiPromptComposer({
 
   return (
     <form
-      className={`br-composer-shell ${listening ? 'is-listening' : ''} ${isLoading ? 'is-loading' : ''}`}
+      className={`br-composer-shell ${listening ? 'is-listening' : ''} ${isLoading || transcribing ? 'is-loading' : ''}`}
       onSubmit={(e) => {
         e.preventDefault();
         if (listening) toggleVoice();
-        if (!disabled && !isLoading && value.trim()) onSubmit(e);
+        if (!disabled && !isLoading && !transcribing && value.trim()) onSubmit(e);
       }}
     >
       <div className="br-composer-aurora" aria-hidden="true" />
 
       <div className="br-composer-inner">
         <div className="br-composer-inner-glow" aria-hidden="true" />
-        {listening && (
+        {(listening || transcribing) && (
           <div className="br-listen-header">
             <span className="br-listen-status">
               <span className="br-listen-dot" aria-hidden="true" />
-              Listening...
+              {transcribing ? 'Transcribing...' : 'Listening... Click stop when done'}
             </span>
-            <span className="br-listen-timer">{formatTimer(elapsed)}</span>
+            {listening && <span className="br-listen-timer">{formatTimer(elapsed)}</span>}
           </div>
         )}
 
@@ -164,10 +237,16 @@ export default function AiPromptComposer({
           rows={rows}
           maxLength={maxLength}
           value={value}
-          disabled={disabled || isLoading}
+          disabled={disabled || isLoading || transcribing}
           onChange={(e) => onChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={listening ? 'Speak now — your words appear here...' : placeholder}
+          placeholder={
+            listening
+              ? 'Speak now, then click stop...'
+              : transcribing
+              ? 'Converting speech to text...'
+              : placeholder
+          }
           aria-label={placeholder}
         />
 
@@ -192,6 +271,20 @@ export default function AiPromptComposer({
           </div>
         )}
 
+        {voiceError && (
+          <p
+            role="alert"
+            style={{
+              margin: '0 0 0.5rem',
+              fontSize: '0.78rem',
+              color: 'var(--danger)',
+              padding: '0 0.25rem',
+            }}
+          >
+            {voiceError}
+          </p>
+        )}
+
         <div className="br-composer-toolbar">
           <div className="br-composer-chips">
             <span className="br-composer-chip">{badgeLeft}</span>
@@ -203,10 +296,10 @@ export default function AiPromptComposer({
             <button
               type="button"
               onClick={toggleVoice}
-              disabled={disabled || isLoading}
+              disabled={disabled || isLoading || transcribing}
               className={`br-mic-btn ${listening ? 'is-recording' : ''}`}
               aria-label={listening ? 'Stop voice input' : 'Start voice input'}
-              title={listening ? 'Stop listening' : 'Click to speak'}
+              title={listening ? 'Stop & transcribe' : 'Click to speak'}
             >
               {listening ? (
                 <span className="br-stop-square" aria-hidden="true" />
@@ -231,7 +324,7 @@ export default function AiPromptComposer({
 
             <button
               type="submit"
-              disabled={disabled || isLoading || !value.trim()}
+              disabled={disabled || isLoading || transcribing || !value.trim()}
               className="br-send-circle"
               aria-label={submitLabel}
               title={submitLabel}

@@ -85,7 +85,7 @@ function LoginPage() {
             <BrandLogo variant="inline" />
           </div>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
+          <form className="auth-form" autoComplete="off" onSubmit={handleSubmit}>
             <div className="auth-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
               <div>
                 <h1>
@@ -114,7 +114,7 @@ function LoginPage() {
               <input
                 id="login-email"
                 type="email"
-                autoComplete="email"
+                autoComplete="off"
                 placeholder="you@studio.com"
                 required
                 value={email}

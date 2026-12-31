@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 import Icon from '../common/Icons.jsx';
 
 const INPUT_CLASS =
@@ -75,30 +76,30 @@ export default function TaskForm({ task, isBusy, onClose, onSave }) {
 
           <div className="grid gap-3 sm:grid-cols-3">
             <div>
-              <label className="block text-xs font-medium text-slate-700">Status</label>
-              <select
+              <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
+              <AnimatedSelect
                 value={status}
-                onChange={(e) => setStatus(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                <option value="TODO">To Do</option>
-                <option value="IN_PROGRESS">In Progress</option>
-                <option value="IN_REVIEW">In Review</option>
-                <option value="COMPLETED">Completed</option>
-              </select>
+                onChange={(val) => setStatus(val)}
+                options={[
+                  { value: 'TODO', label: 'To Do' },
+                  { value: 'IN_PROGRESS', label: 'In Progress' },
+                  { value: 'IN_REVIEW', label: 'In Review' },
+                  { value: 'COMPLETED', label: 'Completed' },
+                ]}
+              />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-700">Priority</label>
-              <select
+              <label className="mb-1 block text-xs font-medium text-slate-700">Priority</label>
+              <AnimatedSelect
                 value={priority}
-                onChange={(e) => setPriority(e.target.value)}
-                className={INPUT_CLASS}
-              >
-                <option value="LOW">Low</option>
-                <option value="MEDIUM">Medium</option>
-                <option value="HIGH">High</option>
-                <option value="URGENT">Urgent</option>
-              </select>
+                onChange={(val) => setPriority(val)}
+                options={[
+                  { value: 'LOW', label: 'Low' },
+                  { value: 'MEDIUM', label: 'Medium' },
+                  { value: 'HIGH', label: 'High' },
+                  { value: 'URGENT', label: 'Urgent' },
+                ]}
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700">Deadline</label>

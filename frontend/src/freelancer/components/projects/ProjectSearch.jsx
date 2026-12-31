@@ -1,4 +1,5 @@
 import Icon from '../common/Icons.jsx';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 
 export default function ProjectSearch({ value, sort, onSearchChange, onSortChange }) {
   return (
@@ -22,17 +23,19 @@ export default function ProjectSearch({ value, sort, onSearchChange, onSortChang
         <label htmlFor="projectSort" className="shrink-0 text-xs font-medium text-slate-600">
           Sort by
         </label>
-        <select
-          id="projectSort"
-          value={sort}
-          onChange={(e) => onSortChange(e.target.value)}
-          className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 shadow-xs focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100"
-        >
-          <option value="recent">Most recent</option>
-          <option value="best_match">Best match</option>
-          <option value="budget_asc">Budget: Low to High</option>
-          <option value="budget_desc">Budget: High to Low</option>
-        </select>
+        <div className="w-48">
+          <AnimatedSelect
+            id="projectSort"
+            value={sort}
+            onChange={(val) => onSortChange(val)}
+            options={[
+              { value: 'recent', label: 'Most recent' },
+              { value: 'best_match', label: 'Best match' },
+              { value: 'budget_asc', label: 'Budget: Low to High' },
+              { value: 'budget_desc', label: 'Budget: High to Low' },
+            ]}
+          />
+        </div>
       </div>
     </div>
   );

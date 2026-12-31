@@ -1,4 +1,5 @@
 import { EXPERIENCE_LEVELS } from '../../data/profileConstants.js';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 
 const INPUT_CLASS =
   'mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-800 focus:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-100';
@@ -31,41 +32,33 @@ export default function ProjectFilters({ filters, facets, onChange, onClear }) {
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
         <div className="xl:col-span-2">
-          <label htmlFor="filterCategory" className="block text-[11px] font-medium text-slate-600">
+          <label htmlFor="filterCategory" className="mb-1 block text-[11px] font-medium text-slate-600">
             Category
           </label>
-          <select
+          <AnimatedSelect
             id="filterCategory"
             value={filters.category}
-            onChange={(e) => onChange('category', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            <option value="">All categories</option>
-            {(facets.categories || []).map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => onChange('category', val)}
+            options={[
+              { value: '', label: 'All categories' },
+              ...(facets.categories || []).map((cat) => ({ value: cat, label: cat })),
+            ]}
+          />
         </div>
 
         <div>
-          <label htmlFor="filterSkill" className="block text-[11px] font-medium text-slate-600">
+          <label htmlFor="filterSkill" className="mb-1 block text-[11px] font-medium text-slate-600">
             Skill
           </label>
-          <select
+          <AnimatedSelect
             id="filterSkill"
             value={filters.skills}
-            onChange={(e) => onChange('skills', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            <option value="">Any skill</option>
-            {(facets.skills || []).map((skill) => (
-              <option key={skill} value={skill}>
-                {skill}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => onChange('skills', val)}
+            options={[
+              { value: '', label: 'Any skill' },
+              ...(facets.skills || []).map((skill) => ({ value: skill, label: skill })),
+            ]}
+          />
         </div>
 
         <div>
@@ -99,59 +92,51 @@ export default function ProjectFilters({ filters, facets, onChange, onClear }) {
         </div>
 
         <div>
-          <label htmlFor="filterExperience" className="block text-[11px] font-medium text-slate-600">
+          <label htmlFor="filterExperience" className="mb-1 block text-[11px] font-medium text-slate-600">
             Experience
           </label>
-          <select
+          <AnimatedSelect
             id="filterExperience"
             value={filters.experienceLevel}
-            onChange={(e) => onChange('experienceLevel', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            <option value="">All levels</option>
-            {EXPERIENCE_LEVELS.map((lvl) => (
-              <option key={lvl} value={lvl}>
-                {lvl}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => onChange('experienceLevel', val)}
+            options={[
+              { value: '', label: 'All levels' },
+              ...EXPERIENCE_LEVELS.map((lvl) => ({ value: lvl, label: lvl })),
+            ]}
+          />
         </div>
 
         <div>
-          <label htmlFor="filterType" className="block text-[11px] font-medium text-slate-600">
+          <label htmlFor="filterType" className="mb-1 block text-[11px] font-medium text-slate-600">
             Project type
           </label>
-          <select
+          <AnimatedSelect
             id="filterType"
             value={filters.projectType}
-            onChange={(e) => onChange('projectType', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            <option value="">All types</option>
-            <option value="Fixed Price">Fixed Price</option>
-            <option value="Hourly">Hourly</option>
-          </select>
+            onChange={(val) => onChange('projectType', val)}
+            options={[
+              { value: '', label: 'All types' },
+              { value: 'Fixed Price', label: 'Fixed Price' },
+              { value: 'Hourly', label: 'Hourly' },
+            ]}
+          />
         </div>
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <div className="w-full sm:w-48">
-          <label htmlFor="filterDuration" className="block text-[11px] font-medium text-slate-600">
+          <label htmlFor="filterDuration" className="mb-1 block text-[11px] font-medium text-slate-600">
             Duration
           </label>
-          <select
+          <AnimatedSelect
             id="filterDuration"
             value={filters.duration}
-            onChange={(e) => onChange('duration', e.target.value)}
-            className={INPUT_CLASS}
-          >
-            <option value="">Any duration</option>
-            {(facets.durations || []).map((dur) => (
-              <option key={dur} value={dur}>
-                {dur}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => onChange('duration', val)}
+            options={[
+              { value: '', label: 'Any duration' },
+              ...(facets.durations || []).map((dur) => ({ value: dur, label: dur })),
+            ]}
+          />
         </div>
       </div>
     </section>

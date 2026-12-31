@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatedSelect } from '../../../components/ui/AnimatedSelect.jsx';
 import Icon from '../common/Icons.jsx';
 import TaskColumn from './TaskColumn.jsx';
 
@@ -54,30 +55,34 @@ export default function KanbanBoard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <select
-            value={priorityFilter}
-            onChange={(e) => setPriorityFilter(e.target.value)}
-            aria-label="Filter tasks by priority"
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="">All priorities</option>
-            <option value="LOW">Low</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="HIGH">High</option>
-            <option value="URGENT">Urgent</option>
-          </select>
+          <div className="w-36">
+            <AnimatedSelect
+              value={priorityFilter}
+              onChange={(val) => setPriorityFilter(val)}
+              label="Filter tasks by priority"
+              options={[
+                { value: '', label: 'All priorities' },
+                { value: 'LOW', label: 'Low' },
+                { value: 'MEDIUM', label: 'Medium' },
+                { value: 'HIGH', label: 'High' },
+                { value: 'URGENT', label: 'Urgent' },
+              ]}
+            />
+          </div>
 
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            aria-label="Sort tasks"
-            className="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700"
-          >
-            <option value="created_desc">Newest first</option>
-            <option value="created_asc">Oldest first</option>
-            <option value="deadline_asc">Deadline: Soonest</option>
-            <option value="deadline_desc">Deadline: Latest</option>
-          </select>
+          <div className="w-40">
+            <AnimatedSelect
+              value={sortBy}
+              onChange={(val) => setSortBy(val)}
+              label="Sort tasks"
+              options={[
+                { value: 'created_desc', label: 'Newest first' },
+                { value: 'created_asc', label: 'Oldest first' },
+                { value: 'deadline_asc', label: 'Deadline: Soonest' },
+                { value: 'deadline_desc', label: 'Deadline: Latest' },
+              ]}
+            />
+          </div>
 
           <button
             type="button"

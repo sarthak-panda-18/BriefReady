@@ -252,9 +252,17 @@ export default function Topbar({ onMenuClick }) {
             aria-expanded={profileOpen}
             aria-label="Open profile menu"
           >
-            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
-              {displayInitials}
-            </div>
+            {user?.avatarUrl ? (
+              <img
+                src={user.avatarUrl}
+                alt={displayName}
+                className="h-8 w-8 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white">
+                {displayInitials}
+              </div>
+            )}
             <div className="hidden text-left sm:block">
               <p className="text-xs font-semibold leading-tight text-slate-900">
                 {displayName}
@@ -283,14 +291,6 @@ export default function Topbar({ onMenuClick }) {
               >
                 <Icon name="fileText" className="h-4 w-4 text-slate-400" />
                 My Proposals
-              </Link>
-              <Link
-                to="/freelancer/settings"
-                onClick={() => setProfileOpen(false)}
-                className="flex items-center gap-2.5 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
-              >
-                <Icon name="settings" className="h-4 w-4 text-slate-400" />
-                Settings
               </Link>
               <div className="my-1 border-t border-slate-100" />
               <Link

@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import PageHeader from '../components/common/PageHeader.jsx';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'motion/react';
+import { formatMoney } from '../../constants/catalog.js';
+import { AnimatedSelect } from '../../components/ui/AnimatedSelect.jsx';
+
+const ACTIVE_STATUSES = ['assigned', 'negotiating', 'in_progress'];
 
 const STATUS_OPTIONS = [
   { value: 'assigned', label: 'Assigned' },
@@ -9,21 +13,12 @@ const STATUS_OPTIONS = [
   { value: 'cancelled', label: 'Cancelled' },
 ];
 
-const FILTER_OPTIONS = [
-  { value: 'all', label: 'All' },
-  { value: 'assigned', label: 'Assigned' },
-  { value: 'negotiating', label: 'Negotiating' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'completed', label: 'Completed' },
+const TIMELINE_STEPS = [
+  { key: 'assigned', label: 'Assigned', desc: 'Request delivered to freelancer' },
+  { key: 'negotiating', label: 'Negotiating', desc: 'Scope & budget discussion' },
+  { key: 'in_progress', label: 'In Progress', desc: 'Work actively underway' },
+  { key: 'completed', label: 'Completed', desc: 'Final delivery signed off' },
 ];
-
-const STATUS_STYLES = {
-  assigned: 'bg-sky-50 text-sky-700 border-sky-200',
-  negotiating: 'bg-amber-50 text-amber-700 border-amber-200',
-  in_progress: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  completed: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  cancelled: 'bg-rose-50 text-rose-700 border-rose-200',
-};
 
 function getInitials(name = 'C') {
   return String(name)
@@ -38,13 +33,14 @@ function getInitials(name = 'C') {
 export default function ClientRequests() {
   const [requests, setRequests] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [detailTab, setDetailTab] = useState('tracking');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [messageText, setMessageText] = useState('');
-  const [offerAmount, setOfferAmount] = useState('');
   const [sending, setSending] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
+  const chatListRef = useRef(null);
 
   const loadRequests = useCallback(async ({ silent = false } = {}) => {
     if (!silent) setLoading(true);
@@ -54,7 +50,9 @@ export default function ClientRequests() {
       if (!res.ok) {
         throw new Error(data.error || 'Could not load client requests.');
       }
-      const list = data.requests || [];
+      const list = (data.requests || []).filter((r) =>
+        ACTIVE_STATUSES.includes(r.status)
+      );
       setRequests(list);
       setSelectedId((prev) => {
         if (prev && list.some((r) => r.id === prev)) return prev;
@@ -76,49 +74,61 @@ export default function ClientRequests() {
     return () => clearInterval(timer);
   }, [loadRequests]);
 
-  const filteredRequests = useMemo(() => {
-    if (statusFilter === 'all') return requests;
-    return requests.filter((r) => r.status === statusFilter);
-  }, [requests, statusFilter]);
+  const visibleRequests = useMemo(() => {
+    if (filterStatus === 'all') return requests;
+    return requests.filter((r) => r.status === filterStatus);
+  }, [requests, filterStatus]);
 
   useEffect(() => {
-    if (filteredRequests.length > 0 && !filteredRequests.some((r) => r.id === selectedId)) {
-      setSelectedId(filteredRequests[0].id);
+    if (
+      visibleRequests.length > 0 &&
+      !visibleRequests.some((r) => r.id === selectedId)
+    ) {
+      setSelectedId(visibleRequests[0].id);
     }
-  }, [filteredRequests, selectedId]);
+  }, [visibleRequests, selectedId]);
 
-  const active = requests.find((r) => r.id === selectedId) || null;
+  const activeRequest =
+    visibleRequests.find((r) => r.id === selectedId) || visibleRequests[0] || null;
 
-  async function handleSendMessage(e) {
-    e.preventDefault();
-    if (!active || !messageText.trim()) return;
+  const pendingPriceReq =
+    activeRequest?.priceChangeRequest?.status === 'pending'
+      ? activeRequest.priceChangeRequest
+      : null;
+
+  const chatMessages = (activeRequest?.messages || []).filter(
+    (msg) => msg.sender !== 'system'
+  );
+  const activityMessages = (activeRequest?.messages || []).filter(
+    (msg) => msg.sender === 'system'
+  );
+
+  useEffect(() => {
+    if (detailTab === 'communication' && chatListRef.current) {
+      chatListRef.current.scrollTop = chatListRef.current.scrollHeight;
+    }
+  }, [detailTab, activeRequest?.id, chatMessages.length]);
+
+  async function handleMessageSubmit(event) {
+    event.preventDefault();
+    if (!activeRequest || !messageText.trim()) return;
     setSending(true);
     setError('');
-
     try {
-      const body = { text: messageText.trim() };
-      if (offerAmount.trim() !== '') {
-        const parsed = Number(offerAmount);
-        if (Number.isNaN(parsed) || parsed < 0) {
-          throw new Error('Proposed budget must be a valid positive number.');
-        }
-        body.offerAmount = parsed;
-      }
-
-      const res = await fetch(`/api/requests/${active.id}/messages`, {
+      const res = await fetch(`/api/requests/${activeRequest.id}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
-        body: JSON.stringify(body),
+        body: JSON.stringify({ text: messageText.trim() }),
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
         throw new Error(data.error || 'Could not send message.');
       }
-
-      setRequests((prev) => prev.map((r) => (r.id === active.id ? data.request : r)));
+      setRequests((prev) =>
+        prev.map((r) => (r.id === activeRequest.id ? data.request : r))
+      );
       setMessageText('');
-      setOfferAmount('');
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to send message.');
     } finally {
@@ -127,12 +137,11 @@ export default function ClientRequests() {
   }
 
   async function handleStatusChange(nextStatus) {
-    if (!active || active.status === nextStatus) return;
+    if (!activeRequest || activeRequest.status === nextStatus) return;
     setUpdatingStatus(true);
     setError('');
-
     try {
-      const res = await fetch(`/api/requests/${active.id}/status`, {
+      const res = await fetch(`/api/requests/${activeRequest.id}/status`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
@@ -142,8 +151,13 @@ export default function ClientRequests() {
       if (!res.ok) {
         throw new Error(data.error || 'Could not update status.');
       }
-
-      setRequests((prev) => prev.map((r) => (r.id === active.id ? data.request : r)));
+      if (!ACTIVE_STATUSES.includes(data.request.status)) {
+        setRequests((prev) => prev.filter((r) => r.id !== activeRequest.id));
+      } else {
+        setRequests((prev) =>
+          prev.map((r) => (r.id === activeRequest.id ? data.request : r))
+        );
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to update status.');
     } finally {
@@ -151,280 +165,393 @@ export default function ClientRequests() {
     }
   }
 
+  function getStepIndex(status) {
+    const idx = TIMELINE_STEPS.findIndex((s) => s.key === status);
+    return idx === -1 ? 0 : idx;
+  }
+
+  const currentIdx = activeRequest ? getStepIndex(activeRequest.status) : 0;
+  const progressPct =
+    activeRequest && activeRequest.status !== 'cancelled'
+      ? ((currentIdx + 1) / TIMELINE_STEPS.length) * 100
+      : 0;
+
   return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Client Requests"
-        description="View assigned requests by client and project, negotiate pricing, and update status."
-      />
+    <section className="section-animate">
+      <div className="section-header">
+        <div>
+          <h2>Client Requests</h2>
+          <p className="muted">
+            Current active requests, stages, communication, and activity.
+          </p>
+        </div>
+      </div>
 
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+          className="scope-result drift"
+          style={{ marginBottom: '1rem' }}
         >
-          {error}
+          <p style={{ margin: 0 }}>{error}</p>
         </div>
       )}
 
+      <div className="filter-chips status-chips">
+        {[
+          { key: 'all', label: 'Current' },
+          { key: 'assigned', label: 'Assigned' },
+          { key: 'negotiating', label: 'Negotiating' },
+          { key: 'in_progress', label: 'In Progress' },
+        ].map(({ key, label }) => {
+          const count =
+            key === 'all'
+              ? requests.length
+              : requests.filter((r) => r.status === key).length;
+          return (
+            <button
+              key={key}
+              type="button"
+              className={`chip ${filterStatus === key ? 'active' : ''}`}
+              onClick={() => setFilterStatus(key)}
+            >
+              {label} ({count})
+            </button>
+          );
+        })}
+      </div>
+
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Loading client requests...
-        </div>
-      ) : requests.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center">
-          <p className="text-sm font-semibold text-slate-800">No client requests yet</p>
-          <p className="mt-1 text-xs text-slate-500">
-            Assigned client requests will appear here organized by client and project.
+        <div className="empty-state">Loading tracked requests...</div>
+      ) : visibleRequests.length === 0 ? (
+        <div className="empty-state">
+          <h3>No active client requests</h3>
+          <p className="muted">
+            Completed projects are in <strong>Past Projects</strong>.
           </p>
         </div>
       ) : (
-        <div className="space-y-4">
-          {/* Compact status filter pills */}
-          <div className="flex flex-wrap gap-1.5">
-            {FILTER_OPTIONS.map((opt) => {
-              const count =
-                opt.value === 'all'
-                  ? requests.length
-                  : requests.filter((r) => r.status === opt.value).length;
-              const isActive = statusFilter === opt.value;
-              return (
-                <button
-                  key={opt.value}
-                  type="button"
-                  onClick={() => setStatusFilter(opt.value)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                    isActive
-                      ? 'border-indigo-600 bg-indigo-600 text-white'
-                      : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'
-                  }`}
-                >
-                  <span>{opt.label}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                      isActive ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-600'
-                    }`}
-                  >
-                    {count}
+        <div className="tracking-layout">
+          <aside className="request-list">
+            {visibleRequests.map((req) => (
+              <button
+                key={req.id}
+                type="button"
+                className={`request-item ${
+                  activeRequest?.id === req.id ? 'active' : ''
+                }`}
+                onClick={() => setSelectedId(req.id)}
+              >
+                <div className="req-item-top">
+                  <strong>{req.title}</strong>
+                  <span className={`badge badge-status-${req.status}`}>
+                    {req.status.replace('_', ' ')}
                   </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-            {/* Left rail: Client + Project cards */}
-            <div className="space-y-2.5 lg:col-span-4">
-              {filteredRequests.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-slate-300 bg-white p-6 text-center text-xs text-slate-500">
-                  No requests match this filter.
                 </div>
-              ) : (
-                filteredRequests.map((req) => {
-                  const isSelected = req.id === selectedId;
-                  const lastMsg = (req.messages || [])[req.messages.length - 1];
-                  const clientName = req.client?.name || 'Client';
-                  return (
-                    <button
-                      key={req.id}
-                      type="button"
-                      onClick={() => setSelectedId(req.id)}
-                      className={`w-full rounded-xl border p-4 text-left transition-colors ${
-                        isSelected
-                          ? 'border-indigo-300 bg-indigo-50/70 shadow-xs'
-                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                <p className="muted req-sub">
+                  {req.client?.name || 'Client'} ·{' '}
+                  {formatMoney(req.budget, req.currency)}
+                </p>
+              </button>
+            ))}
+          </aside>
+
+          {activeRequest && (
+            <article className="request-detail">
+              <div className="req-detail-head">
+                <div>
+                  <span className="field-tag">{activeRequest.field}</span>
+                  <h3>{activeRequest.title}</h3>
+                  <p className="muted">
+                    Current budget:{' '}
+                    <strong>
+                      {formatMoney(activeRequest.budget, activeRequest.currency)}
+                    </strong>{' '}
+                    <span
+                      className={`badge ${
+                        pendingPriceReq ? 'badge-unclear' : 'badge-status-assigned'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-[11px] font-semibold text-white">
-                            {getInitials(clientName)}
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold text-slate-900">
-                              {clientName}
-                            </p>
-                            {req.client?.email && (
-                              <p className="truncate text-[10px] text-slate-500">
-                                {req.client.email}
-                              </p>
-                            )}
-                          </div>
-                        </div>
+                      {pendingPriceReq ? 'Price increase requested' : 'Locked'}
+                    </span>
+                  </p>
+                </div>
+                <span className={`badge badge-status-${activeRequest.status}`}>
+                  {activeRequest.status.replace('_', ' ')}
+                </span>
+              </div>
 
-                        <span
-                          className={`shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold capitalize ${
-                            STATUS_STYLES[req.status] || 'border-slate-200 bg-slate-100 text-slate-700'
-                          }`}
-                        >
-                          {req.status.replace('_', ' ')}
-                        </span>
-                      </div>
+              {/* Inner tabs matching Client Tracking: Tracking | Communication | Activity */}
+              <div
+                className="filter-chips workspace-tabs"
+                style={{ marginBottom: '1rem' }}
+              >
+                <button
+                  type="button"
+                  className={`chip ${detailTab === 'tracking' ? 'active' : ''}`}
+                  onClick={() => setDetailTab('tracking')}
+                >
+                  Tracking
+                </button>
+                <button
+                  type="button"
+                  className={`chip ${
+                    detailTab === 'communication' ? 'active' : ''
+                  }`}
+                  onClick={() => setDetailTab('communication')}
+                >
+                  Communication ({chatMessages.length})
+                </button>
+                <button
+                  type="button"
+                  className={`chip ${detailTab === 'activity' ? 'active' : ''}`}
+                  onClick={() => setDetailTab('activity')}
+                >
+                  Activity ({activityMessages.length})
+                </button>
+              </div>
 
-                      <div className="mt-2.5 border-t border-slate-100 pt-2">
-                        <p className="truncate text-sm font-semibold text-slate-900">
-                          {req.title}
-                        </p>
-                        {lastMsg?.text && (
-                          <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
-                            {lastMsg.text}
-                          </p>
-                        )}
-                      </div>
-
-                      <div className="mt-2 flex items-center justify-between text-[11px]">
-                        <span className="text-slate-500">{req.field}</span>
-                        <span className="font-semibold text-slate-900">
-                          {req.currency} {Number(req.budget || 0).toLocaleString()}
-                        </span>
-                      </div>
-                    </button>
-                  );
-                })
-              )}
-            </div>
-
-            {/* Right rail: Active thread */}
-            <div className="lg:col-span-8">
-              {active && (
-                <div className="flex flex-col rounded-xl border border-slate-200 bg-white shadow-xs">
-                  <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200 p-5">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
-                          {active.field}
-                        </span>
-                        <span className="text-xs text-slate-500">
-                          Budget:{' '}
-                          <strong className="text-slate-900">
-                            {active.currency} {Number(active.budget || 0).toLocaleString()}
-                          </strong>
-                        </span>
-                      </div>
-                      <h3 className="mt-1.5 text-base font-semibold text-slate-900">
-                        {active.title}
-                      </h3>
-                      <p className="mt-0.5 text-xs text-slate-500">
-                        Client:{' '}
-                        <span className="font-medium text-slate-800">
-                          {active.client?.name || 'Client'}
-                        </span>
-                        {active.client?.email ? ` · ${active.client.email}` : ''}
-                      </p>
-                      <p className="mt-2 text-xs leading-relaxed text-slate-600">
-                        {active.description}
-                      </p>
-                    </div>
-
-                    <div className="flex shrink-0 flex-col gap-1">
-                      <label htmlFor="req-stage" className="text-[11px] font-medium text-slate-500">
-                        Stage
-                      </label>
-                      <select
-                        id="req-stage"
-                        value={active.status}
-                        disabled={updatingStatus}
-                        onChange={(e) => handleStatusChange(e.target.value)}
-                        className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-800 focus:border-indigo-400 focus:bg-white focus:outline-none"
-                      >
-                        {STATUS_OPTIONS.map((opt) => (
-                          <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+              {detailTab === 'tracking' && (
+                <>
+                  <div className="progress-track">
+                    <motion.div
+                      className="progress-fill"
+                      initial={{ width: 0 }}
+                      animate={{ width: `${progressPct}%` }}
+                      transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+                    />
                   </div>
 
-                  {active.priceChangeRequest?.status === 'pending' && (
-                    <div className="mx-5 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-800">
-                      Pending price request:{' '}
-                      <strong>
-                        {active.currency}{' '}
-                        {Number(active.priceChangeRequest.requestedBudget || 0).toLocaleString()}
-                      </strong>
-                      {active.priceChangeRequest.reason
-                        ? ` — ${active.priceChangeRequest.reason}`
-                        : ''}
-                    </div>
-                  )}
+                  <p className="req-desc">{activeRequest.description}</p>
 
-                  {/* Messages */}
-                  <div className="max-h-[400px] min-h-[260px] space-y-3 overflow-y-auto p-5">
-                    {(active.messages || []).map((m) => {
-                      if (m.sender === 'system') {
-                        return (
-                          <div key={m.id} className="text-center">
-                            <span className="inline-block rounded-full bg-slate-100 px-3 py-1 text-[11px] text-slate-500">
-                              {m.text}
-                            </span>
-                          </div>
-                        );
-                      }
-
-                      const isMe = m.sender === 'freelancer';
+                  <div className="v-timeline">
+                    {TIMELINE_STEPS.map((step, index) => {
+                      const isDone = index < currentIdx;
+                      const isCurrent = index === currentIdx;
                       return (
-                        <div key={m.id} className={`flex flex-col ${isMe ? 'items-end' : 'items-start'}`}>
-                          <div
-                            className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
-                              isMe
-                                ? 'bg-indigo-600 text-white'
-                                : 'border border-slate-200 bg-slate-50 text-slate-800'
-                            }`}
-                          >
-                            <p className="whitespace-pre-line">{m.text}</p>
-                            {typeof m.offerAmount === 'number' && (
-                              <p
-                                className={`mt-1 text-xs font-semibold ${
-                                  isMe ? 'text-indigo-100' : 'text-indigo-700'
-                                }`}
-                              >
-                                Proposed: {active.currency} {m.offerAmount.toLocaleString()}
-                              </p>
+                        <div
+                          key={step.key}
+                          className={`v-step ${isDone ? 'done' : ''} ${
+                            isCurrent ? 'current' : ''
+                          }`}
+                        >
+                          <div className="v-node-col">
+                            <span className="v-node">{isDone ? '✓' : ''}</span>
+                            {index < TIMELINE_STEPS.length - 1 && (
+                              <span className="v-line" />
                             )}
                           </div>
-                          <span className="mt-1 px-1 text-[11px] text-slate-400">
-                            {isMe ? 'You' : active.client?.name || 'Client'}
-                          </span>
+                          <div className="v-content">
+                            <strong>{step.label}</strong>
+                            <span className="muted">{step.desc}</span>
+                          </div>
                         </div>
                       );
                     })}
                   </div>
 
-                  {/* Reply box */}
-                  <form onSubmit={handleSendMessage} className="border-t border-slate-200 p-4">
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <input
-                        type="text"
-                        value={messageText}
-                        onChange={(e) => setMessageText(e.target.value)}
-                        placeholder={`Reply to ${active.client?.name || 'client'}...`}
-                        className="flex-1 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none"
+                  <div className="status-actions" style={{ alignItems: 'center' }}>
+                    <span className="muted" style={{ fontSize: '0.82rem' }}>
+                      Update project stage:
+                    </span>
+                    <div className="field" style={{ width: '180px', marginLeft: 'auto', marginBottom: 0 }}>
+                      <AnimatedSelect
+                        id="req-stage"
+                        value={activeRequest.status}
+                        disabled={updatingStatus}
+                        onChange={(val) => handleStatusChange(val)}
+                        options={STATUS_OPTIONS}
                       />
-                      <input
-                        type="number"
-                        min="0"
-                        step="1"
-                        value={offerAmount}
-                        onChange={(e) => setOfferAmount(e.target.value)}
-                        placeholder={`${active.currency} (opt.)`}
-                        className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-400 focus:bg-white focus:outline-none sm:w-36"
-                      />
-                      <button
-                        type="submit"
-                        disabled={sending || !messageText.trim()}
-                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-                      >
-                        {sending ? 'Sending...' : 'Send'}
-                      </button>
                     </div>
+                  </div>
+
+                  {activeRequest.client && (
+                    <div className="fl-strip">
+                      <div className="avatar avatar-sm" aria-hidden="true">
+                        {getInitials(activeRequest.client.name)}
+                      </div>
+                      <div className="fl-strip-meta">
+                        <strong>{activeRequest.client.name}</strong>
+                        <span className="muted">
+                          {activeRequest.client.email || 'Client'} ·{' '}
+                          {activeRequest.field}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  {pendingPriceReq && (
+                    <div className="thread-box">
+                      <div className="scope-result drift" style={{ marginBottom: 0 }}>
+                        <div className="case-top">
+                          <strong>
+                            Pending price request:{' '}
+                            {formatMoney(
+                              pendingPriceReq.requestedBudget,
+                              activeRequest.currency
+                            )}
+                          </strong>
+                          <span className="badge badge-unclear">Pending</span>
+                        </div>
+                        <p>{pendingPriceReq.reason}</p>
+                      </div>
+                    </div>
+                  )}
+                </>
+              )}
+
+              {detailTab === 'communication' && (
+                <div
+                  className="thread-box"
+                  style={{ borderTop: 'none', paddingTop: 0 }}
+                >
+                  <div className="ws-bar">
+                    <div className="thread-title-group">
+                      <h4>
+                        Communication with{' '}
+                        {activeRequest.client?.name || 'Client'}
+                      </h4>
+                      <span className="thread-count">
+                        {chatMessages.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {chatMessages.length === 0 ? (
+                    <p className="thread-empty muted">
+                      No messages yet for this project. Start the conversation
+                      below.
+                    </p>
+                  ) : (
+                    <ul
+                      ref={chatListRef}
+                      className="thread-list"
+                      data-lenis-prevent
+                      style={{ maxHeight: '360px' }}
+                    >
+                      {chatMessages.map((msg) => (
+                        <motion.li
+                          key={msg.id}
+                          className={`thread-msg ${
+                            msg.sender === 'freelancer'
+                              ? 'msg-client'
+                              : 'msg-freelancer'
+                          }`}
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="msg-meta">
+                            <strong>
+                              {msg.sender === 'freelancer'
+                                ? 'You'
+                                : activeRequest.client?.name || 'Client'}
+                            </strong>
+                            {typeof msg.offerAmount === 'number' && (
+                              <span className="offer-pill">
+                                Offer:{' '}
+                                {formatMoney(
+                                  msg.offerAmount,
+                                  activeRequest.currency
+                                )}
+                              </span>
+                            )}
+                          </div>
+                          <p>{msg.text}</p>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <form className="thread-form" autoComplete="off" onSubmit={handleMessageSubmit}>
+                    <div className="thread-inputs">
+                      <div className="field grow">
+                        <label htmlFor="fl-comm-message" className="sr-only">
+                          Message
+                        </label>
+                        <input
+                          id="fl-comm-message"
+                          type="text"
+                          autoComplete="off"
+                          placeholder={`Message ${activeRequest.client?.name || 'client'}...`}
+                          required
+                          value={messageText}
+                          onChange={(e) => setMessageText(e.target.value)}
+                        />
+                      </div>
+                    </div>
+                    <p
+                      className="muted"
+                      style={{ fontSize: '0.78rem', margin: '0.25rem 0 0' }}
+                    >
+                      All project messaging happens exclusively in this tab.
+                    </p>
+                    <button
+                      type="submit"
+                      className="btn btn-primary btn-sm"
+                      disabled={sending || !messageText.trim()}
+                    >
+                      {sending ? 'Sending...' : 'Send message'}
+                    </button>
                   </form>
                 </div>
               )}
-            </div>
-          </div>
+
+              {detailTab === 'activity' && (
+                <div
+                  className="thread-box"
+                  style={{ borderTop: 'none', paddingTop: 0 }}
+                >
+                  <div className="ws-bar">
+                    <div className="thread-title-group">
+                      <h4>Activity</h4>
+                      <span className="thread-count">
+                        {activityMessages.length}
+                      </span>
+                    </div>
+                  </div>
+
+                  {activityMessages.length === 0 ? (
+                    <p className="thread-empty muted" style={{ marginBottom: 0 }}>
+                      No tracker activity yet.
+                    </p>
+                  ) : (
+                    <ul
+                      className="thread-list"
+                      data-lenis-prevent
+                      style={{ marginBottom: 0, maxHeight: '360px' }}
+                    >
+                      {activityMessages.map((msg) => (
+                        <motion.li
+                          key={msg.id}
+                          className="thread-msg msg-system"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.2 }}
+                        >
+                          <div className="msg-meta">
+                            <strong>Tracker</strong>
+                            {typeof msg.offerAmount === 'number' && (
+                              <span className="offer-pill">
+                                Offer:{' '}
+                                {formatMoney(
+                                  msg.offerAmount,
+                                  activeRequest.currency
+                                )}
+                              </span>
+                            )}
+                          </div>
+                          <p>{msg.text}</p>
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              )}
+            </article>
+          )}
         </div>
       )}
-    </div>
+    </section>
   );
 }
