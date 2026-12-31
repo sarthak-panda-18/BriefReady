@@ -73,10 +73,7 @@ function AnimatedRoutes({ onReplayIntro }) {
 }
 
 function App() {
-  const [showIntro, setShowIntro] = useState(() => {
-    const p = window.location.pathname;
-    return p !== '/' && p !== '/home';
-  });
+  const [showIntro, setShowIntro] = useState(true);
   const handleIntroDone = useCallback(() => setShowIntro(false), []);
   const handleReplayIntro = useCallback(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
