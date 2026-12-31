@@ -431,7 +431,7 @@ function LandingPage() {
             </div>
           </motion.div>
 
-          {/* Dead-center arrival lockup */}
+          {/* Dead-center landing lockup (static initial — intro overlay already ran once) */}
           <motion.div
             className="br-arrival-lockup-abs"
             style={{ opacity: markOpacity, scale: markScale, y: markY }}
@@ -442,108 +442,26 @@ function LandingPage() {
               animate={{ y: showClickHeroCta ? -64 : 0 }}
               transition={{ duration: 0.45, ease: UNFOLD_EASE }}
             >
-              <motion.span
-                className="br-letter br-b"
-                initial={{
-                  y: '-48vh',
-                  scaleY: 1.24,
-                  rotate: -14,
-                  opacity: 0,
-                  filter: 'blur(22px)',
-                }}
-                animate={
-                  isSettled
-                    ? { y: 0, scaleY: 1, rotate: 0, opacity: 1, filter: 'blur(0px)' }
-                    : hasMet
-                    ? { y: 0, scaleY: 1, rotate: -14, opacity: 1, filter: 'blur(0px)' }
-                    : {}
-                }
-                transition={{
-                  y: IMPACT_SPRING,
-                  scaleY: { ...IMPACT_SPRING, delay: 0.08 },
-                  rotate: { type: 'spring', stiffness: 150, damping: 14 },
-                  opacity: { duration: 0.7, ease: 'easeOut' },
-                  filter: { duration: 1.2, ease: UNFOLD_EASE },
-                }}
-              >
-                B
-              </motion.span>
-
-              <motion.span
-                className="br-expand br-rief"
-                initial={{ maxWidth: 0, opacity: 0, filter: 'blur(8px)' }}
-                animate={
-                  isExpanded
-                    ? { maxWidth: '3.2em', opacity: 1, filter: 'blur(0px)' }
-                    : { maxWidth: 0, opacity: 0, filter: 'blur(8px)' }
-                }
-                transition={{ duration: 1.25, ease: UNFOLD_EASE }}
-              >
+              <span className="br-letter br-b">B</span>
+              <span className="br-expand br-rief" style={{ maxWidth: '3.2em', opacity: 1 }}>
                 rief
-              </motion.span>
-
-              <motion.span
-                className="br-letter br-r"
-                initial={{
-                  y: '48vh',
-                  scaleY: 1.24,
-                  rotate: 14,
-                  opacity: 0,
-                  filter: 'blur(22px)',
-                }}
-                animate={
-                  isSettled
-                    ? { y: 0, scaleY: 1, rotate: 0, opacity: 1, filter: 'blur(0px)' }
-                    : hasMet
-                    ? { y: 0, scaleY: 1, rotate: 14, opacity: 1, filter: 'blur(0px)' }
-                    : {}
-                }
-                transition={{
-                  y: { ...IMPACT_SPRING, delay: 0.08 },
-                  scaleY: { ...IMPACT_SPRING, delay: 0.14 },
-                  rotate: { type: 'spring', stiffness: 150, damping: 14 },
-                  opacity: { duration: 0.7, ease: 'easeOut', delay: 0.08 },
-                  filter: { duration: 1.2, ease: UNFOLD_EASE, delay: 0.08 },
-                }}
-              >
-                R
-              </motion.span>
-
-              <motion.span
-                className="br-expand br-eady"
-                initial={{ maxWidth: 0, opacity: 0, filter: 'blur(8px)' }}
-                animate={
-                  isExpanded
-                    ? { maxWidth: '3.8em', opacity: 1, filter: 'blur(0px)' }
-                    : { maxWidth: 0, opacity: 0, filter: 'blur(8px)' }
-                }
-                transition={{ duration: 1.25, ease: UNFOLD_EASE, delay: 0.14 }}
-              >
+              </span>
+              <span className="br-letter br-r">R</span>
+              <span className="br-expand br-eady" style={{ maxWidth: '3.8em', opacity: 1 }}>
                 eady
-              </motion.span>
-
-              <motion.span
-                className="br-dot"
-                aria-hidden="true"
-                initial={{ y: -60, scale: 0, opacity: 0, filter: 'blur(6px)' }}
-                animate={
-                  isExpanded
-                    ? { y: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }
-                    : { y: -60, scale: 0, opacity: 0, filter: 'blur(6px)' }
-                }
-                transition={{ type: 'spring', stiffness: 180, damping: 14, delay: 0.9 }}
-              />
+              </span>
+              <span className="br-dot" aria-hidden="true" />
             </motion.div>
 
             <motion.p
               className="br-intro-tagline br-arrival-tagline-abs"
-              initial={{ opacity: 0, y: 12 }}
+              initial={false}
               animate={
-                isExpanded && !scrollStarted && !clickedReveal
+                !scrollStarted && !clickedReveal
                   ? { opacity: 1, y: 0 }
                   : { opacity: 0, y: -8 }
               }
-              transition={{ duration: 0.4, ease: UNFOLD_EASE, delay: showNav ? 0 : 0.7 }}
+              transition={{ duration: 0.35, ease: UNFOLD_EASE }}
             >
               Clarity before you commit.
             </motion.p>
