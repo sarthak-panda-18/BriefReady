@@ -26,7 +26,7 @@ export default function Sidebar({ desktopOpen = true, isOpen, onClose }) {
       .then((r) => (r.ok ? r.json() : { requests: [] }))
       .then((data) => {
         if (cancelled) return;
-        const list = (data.requests || []).slice(0, 4).map((req) => ({
+        const list = (data.requests || []).map((req) => ({
           id: req.id,
           name: req.client?.name || 'Client',
           subtitle: req.title,

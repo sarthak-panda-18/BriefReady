@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { motion } from 'motion/react';
 import { getHomePathForRole, useAuth } from '../context/AuthContext.jsx';
 import BrandLogo from '../components/BrandLogo.jsx';
 import { AnimatedText } from '../components/ui/AnimatedText.jsx';
@@ -38,68 +39,126 @@ function LoginPage() {
   }
 
   return (
-    <div className="auth-split">
-      <section className="auth-showcase" aria-hidden="true">
-        <div className="showcase-top">
-          <BrandLogo variant="inline" />
+    <div className="auth-split br-login-split">
+      {/* Left Brand Showcase */}
+      <section className="auth-showcase br-login-showcase" aria-hidden="true">
+        <div className="br-login-grid-bg" />
+        <div className="br-login-glow" />
+
+        <div className="showcase-top br-login-layer">
+          <Link to="/home" style={{ textDecoration: 'none' }}>
+            <BrandLogo variant="inline" />
+          </Link>
         </div>
-        <div className="showcase-body">
-          <h2 className="display-headline">
+
+        <div className="showcase-body br-login-layer">
+          <span className="br-login-pill">
+            <span className="br-login-pill-dot" />
+            AI-verified project briefs
+          </span>
+
+          <h2 className="display-headline br-login-headline">
             Turn messy messages into <em>crystal-clear</em> briefs.
           </h2>
-          <p className="showcase-copy">
-            Find vetted freelancers and rising newbies, track negotiations in real time, and flag every unclear detail before work begins.
+
+          <p className="showcase-copy br-login-copy">
+            Scope every detail upfront, connect with vetted talent or rising newbies, and track every milestone in one workspace.
           </p>
-          <div className="preview-stack">
-            <div className="preview-card">
+
+          <div className="preview-stack br-login-stack">
+            <motion.div
+              className="preview-card br-login-preview is-confirmed"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.08 }}
+            >
               <div className="preview-row">
                 <span>Menu &amp; Home pages</span>
                 <span className="badge badge-confirmed">Confirmed</span>
               </div>
               <small>&ldquo;I need Home, About, Payment and Login&rdquo;</small>
-            </div>
-            <div className="preview-card offset">
+            </motion.div>
+
+            <motion.div
+              className="preview-card offset br-login-preview is-unclear"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.16 }}
+            >
               <div className="preview-row">
                 <span>Payment method</span>
                 <span className="badge badge-unclear">Unclear</span>
               </div>
               <small>Which provider? Stripe, UPI, or card?</small>
-            </div>
-            <div className="preview-card">
+            </motion.div>
+
+            <motion.div
+              className="preview-card br-login-preview is-missing"
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.24 }}
+            >
               <div className="preview-row">
                 <span>Deadline &amp; timeline</span>
                 <span className="badge badge-missing">Missing</span>
               </div>
               <small>When should the project go live?</small>
+            </motion.div>
+          </div>
+        </div>
+
+        <div className="showcase-foot br-login-layer br-login-foot">
+          <div className="br-login-metrics">
+            <div>
+              <strong>9 Slots</strong>
+              <span>Verified scope</span>
+            </div>
+            <div>
+              <strong>18+</strong>
+              <span>Currencies</span>
+            </div>
+            <div>
+              <strong>3-Strike</strong>
+              <span>Trust policy</span>
             </div>
           </div>
         </div>
-        <div className="showcase-foot">
-          <span>Verified quotes · 3-strike trust policy · Zero fluff</span>
-        </div>
       </section>
 
-      <main className="auth-panel">
-        <div className="auth-card-wrap">
+      {/* Right Auth Panel */}
+      <main className="auth-panel br-login-panel">
+        <div className="br-login-topbar">
+          <Link to="/home" className="br-login-back">
+            ← Back to home
+          </Link>
+          <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
+        </div>
+
+        <div className="auth-card-wrap br-login-card-wrap">
           <div className="auth-mobile-brand">
-            <BrandLogo variant="inline" />
+            <Link to="/home" style={{ textDecoration: 'none' }}>
+              <BrandLogo variant="inline" />
+            </Link>
           </div>
 
-          <form className="auth-form" onSubmit={handleSubmit}>
-            <div className="auth-heading" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-              <div>
-                <h1>
-                  <AnimatedText
-                    text="Welcome back."
-                    minWeight={320}
-                    maxWeight={800}
-                    animationDuration={2.2}
-                    delayMultiplier={0.1}
-                  />
-                </h1>
-                <p className="muted">Log in to your client or freelancer workspace.</p>
-              </div>
-              <SkyThemeToggle theme={theme} onToggle={toggleTheme} />
+          <motion.form
+            className="auth-form br-login-card"
+            onSubmit={handleSubmit}
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <div className="auth-heading br-login-card-head">
+              <h1>
+                <AnimatedText
+                  text="Welcome back."
+                  minWeight={320}
+                  maxWeight={800}
+                  animationDuration={2.2}
+                  delayMultiplier={0.1}
+                />
+              </h1>
+              <p className="muted">Sign in to your client or freelancer workspace.</p>
             </div>
 
             {error && (
@@ -133,7 +192,7 @@ function LoginPage() {
               showStrength={false}
             />
 
-            <button className="btn btn-primary btn-lg" type="submit" disabled={submitting}>
+            <button className="btn btn-primary btn-lg br-login-submit" type="submit" disabled={submitting}>
               {submitting ? 'Logging in...' : 'Log in'}
             </button>
 
@@ -150,7 +209,7 @@ function LoginPage() {
             <p className="form-footer">
               New to BriefReady? <Link to="/register">Create an account</Link>
             </p>
-          </form>
+          </motion.form>
         </div>
       </main>
     </div>

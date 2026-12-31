@@ -178,8 +178,8 @@ export default function GlassSidebarMenu({
                     <p className="br-gsb-msg-empty">No recent threads yet.</p>
                   )
                 ) : (
-                  <div className="br-gsb-msg-list">
-                    {messages.slice(0, 4).map((msg) => (
+                  <div className="br-gsb-msg-list" data-lenis-prevent>
+                    {messages.map((msg) => (
                       <button
                         key={msg.id}
                         type="button"

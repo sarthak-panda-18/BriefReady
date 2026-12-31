@@ -428,7 +428,7 @@ function DashboardPage({ onReplayIntro }) {
     { key: 'profile', label: 'My Profile', icon: 'user' },
   ];
 
-  const recentMessages = requests.slice(0, 4).map((req) => ({
+  const recentMessages = requests.map((req) => ({
     id: req.id,
     name: req.freelancer?.name || 'Freelancer',
     subtitle: req.title,
